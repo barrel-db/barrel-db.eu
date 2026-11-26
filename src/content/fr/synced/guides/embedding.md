@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/embedding.md
-source_hash: "b3409f4f33babba8"
+source_hash: "92ff1cc3656df0be"
 title: "Embarquer barrel dans une application Erlang"
 description: "barrel est la base de données edge embarquable. Elle compose la couche documents (barrel_docdb) et la couche vecteurs (barrel_vectordb) derrière une seule API, où un document, ses pièces jointes (blobs) et son vecteur partagent un même identifiant. Lisez ce guide quand vous voulez une base de données dans votre release Erlang sans faire tourner de serveur."
 source: "docs/guides/embedding.md"
@@ -193,3 +193,45 @@ Last2   = barrel:hlc_decode(Cursor),
 {ok, More, _} = barrel:changes(Db, Last2),  %% changements depuis le curseur
 {ok, Pid} = barrel:subscribe(Db, Last).
 ```
+
+## Sauvegarder et restaurer
+
+`barrel:backup/2` copie une base pendant qu’elle reste ouverte. `barrel:restore/3`
+la remet en place sous n’importe quel nom, comme un nouvel auteur (elle n’écrit
+jamais sous l’identité de la base d’origine).
+
+```erlang
+{ok, #{mode := plain}} = barrel:backup(Db, "/backups/notes-20261116"),
+
+{ok, Copy} = barrel:restore("/backups/notes-20261116", notes_copy,
+                            #{vectordb => #{dimension => 768}}).
+```
+
+Passez à `restore/3` les options avec lesquelles vous ouvrez la base : la
+configuration `vectordb`, et `encryption` pour une base chiffrée. Le magasin de
+vecteurs se place à côté des documents, ou dans `vectordb => #{db_path => P}`.
+
+Le contenu de la sauvegarde dépend du mode :
+
+| Mode | Sauvegarde | Restauration |
+|---|---|---|
+| `plain` | les documents et le magasin de vecteurs | les deux sont recopiés |
+| `record` (mode enregistrement) | les documents seuls | l’index est reconstruit à partir des embeddings stockés dans les documents, sans appel à l’embedder ; les documents pas encore indexés le sont ensuite |
+| `vectordb => none` | les documents | les documents |
+
+Les documents suivent les règles d’une sauvegarde barrel_docdb : voir
+[Sauvegarder et restaurer](/fr/docs/guides/backup) pour la rétention, les branches,
+le chiffrement et la commande `barrel-backup`.
+
+## Erreurs et réplication
+
+- Une écriture pendant que le processus d’écriture de la base redémarre renvoie
+  `{error, unavailable}` ou `{error, timeout}` ; voir
+  [Écrire pendant qu’une base redémarre](/fr/docs/guides/write-availability).
+- barrel n’enveloppe pas la réplication : appelez `barrel_rep` et
+  `barrel_rep_tasks` sur le nom docdb, `<<"notes">>` pour une base ouverte sous
+  le nom `notes`. Entre les nœuds d’un même cluster, utilisez un point d’accès
+  `#{node, db}` ; voir [Répliquer dans un cluster Erlang](/fr/docs/guides/cluster-replication).
+  Les index de vecteurs ne sont pas répliqués : en mode enregistrement, chaque
+  nœud indexe les documents qu’il reçoit, et les vecteurs du mode `plain` restent
+  sur leur nœud.

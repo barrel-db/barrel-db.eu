@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/synchronization.md
-source_hash: "414c34f571069617"
+source_hash: "57272e766dd26ce4"
 title: "Synchronisation"
 description: "Barrel réplique les documents entre bases avec un protocole à vecteurs de versions : ordre causal issu d’une horloge logique hybride (HLC), gagnants déterministes, livraison idempotente et checkpoints pour reprendre. La réplication s’exécute dans la même VM ou sur HTTP face à un barrel_server. Lisez ce guide si vous devez copier deux bases ou les garder synchronisées, répliquer un sous-ensemble avec des canaux, ou déplacer les pièces jointes avec les documents."
 source: "docs/guides/synchronization.md"
@@ -33,10 +33,12 @@ suppression pour chaque document, quel que soit l’entrelacement des écritures
 Les conflits sont enregistrés là où la concurrence a été observée et se résolvent
 en écrivant une version qui les remplace.
 
-Les transports implémentent le behaviour `barrel_rep_transport`. Deux sont
-disponibles aujourd’hui : `barrel_rep_transport_local` (même VM, noms de bases)
-et `barrel_rep_transport_http` (client hackney qui parle le protocole
-`/db/:db/_sync/*` servi par `barrel_server`).
+Les transports implémentent le behaviour `barrel_rep_transport`. Trois sont
+disponibles aujourd’hui : `barrel_rep_transport_local` (même VM, noms de bases),
+`barrel_rep_transport_http` (client hackney qui parle le protocole
+`/db/:db/_sync/*` servi par `barrel_server`) et
+`barrel_rep_transport_dist` (un autre nœud du même cluster Erlang, voir
+[Répliquer dans un cluster Erlang](/fr/docs/guides/cluster-replication)).
 
 ## Quand l’utiliser
 
@@ -336,8 +338,9 @@ Notes :
 ## Réplication continue (tâches)
 
 Le gestionnaire de tâches (`barrel_rep_tasks`) conserve les réplications à
-travers les redémarrages. Les extrémités distantes sont des URL ; le transport
-HTTP est choisi automatiquement :
+travers les redémarrages. Les extrémités distantes sont des URL, ou des maps
+`#{node, db}` pour un nœud du même cluster ; le transport est choisi
+automatiquement :
 
 ```erlang
 {ok, TaskId} = barrel_rep_tasks:start_task(#{
@@ -367,7 +370,7 @@ Comportement continu :
   `paused_reason => <<"db_closed">>`. Dans les 5 s qui suivent la réouverture de
   ses bases locales, la tâche reprend depuis son checkpoint. Une tâche que vous
   avez mise en pause avec `pause_task/1` ou `stop_task/1` reste en pause.
-- Les documents de tâche ne stockent les endpoints que sous forme d’URL ; les
+- Les documents de tâche stockent les endpoints URL sans identifiants ; les
   jetons viennent de `sync_auth`.
 
 ## Vecteurs que vous fournissez

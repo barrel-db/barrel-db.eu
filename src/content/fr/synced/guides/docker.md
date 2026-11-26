@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/docker.md
-source_hash: "f97642b406f5041c"
+source_hash: "efa192119e5c79a8"
 title: "Lancer barrel dans Docker"
 description: "L’image barrel-server lance barrel_server, le nœud HTTP de barrel, avec les backends de pièces jointes système de fichiers et S3. Utilisez-la quand vous voulez un nœud barrel sur un serveur ou dans un cluster sans installer Erlang."
 source: "docs/guides/docker.md"
@@ -91,6 +91,16 @@ Le [guide de synchronisation](/fr/docs/guides/synchronization) décrit les clés
 ```console
 $ docker exec -it barrel barrel remote_console
 ```
+
+## Sauvegarder les bases
+
+```console
+$ docker exec barrel barrel backup create /data/backups --all
+$ docker exec barrel barrel backup list /data/backups
+```
+
+La commande utilise la configuration du nœud lui-même, elle fonctionne donc avec votre
+`vm.args` monté, distribution QUIC comprise. Voir [Sauvegarder et restaurer](/fr/docs/guides/backup).
 
 ## Construire l’image vous-même
 

@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/contribute/end-to-end-tests.md
-source_hash: "5738f6b620eadf7a"
+source_hash: "45f45503ccc2ee5a"
 title: "Tests de bout en bout"
 description: "Des tests qui exécutent la vraie release dans des processus séparés, pas dans une seule VM."
 source: "test/e2e/README.md"
@@ -39,6 +39,28 @@ Le script construit l’image, démarre `peer-a` et `peer-b`, puis :
 
 Un code de sortie 0 signifie que toutes les vérifications ont réussi. Le
 script démonte la pile en sortant.
+
+## Sauvegarde
+
+`backup.sh` lance `barrel backup` (le `bin/barrel-backup` de la release) sur un
+conteneur `barrel_server` en cours d’exécution, une fois par transport de
+distribution :
+
+```console
+$ DIST=tcp  test/e2e/backup.sh
+$ DIST=quic test/e2e/backup.sh
+```
+
+- `tcp` utilise le `vm.args` par défaut de l’image.
+- `quic` monte un `vm.args` et un `sys.config` qui démarrent le nœud en
+  distribution QUIC avec des certificats de test, et s’exécute deux fois : avec
+  `verify_none`, puis `verify_peer`. Il vérifie aussi que le propre `eval` de la
+  release ne peut pas joindre ce nœud, ce qui explique que le script apporte son
+  propre client.
+
+Chaque exécution sauvegarde toutes les bases, les liste, en restaure une sous un
+nouveau nom et la lit en REST, refuse un nom déjà pris, ignore une sauvegarde
+interrompue, puis élague les anciennes. L’exécution QUIC a besoin d’`openssl`.
 
 La réplication est déclenchée dans un pair avec `barrel_server eval`, qui
 évalue sur le nœud en cours d’exécution : elle exécute donc le vrai
