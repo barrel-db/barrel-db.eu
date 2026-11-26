@@ -1,4 +1,4 @@
-// translation_of: src/data/components/barrel.ts source_hash: 2b02fee57fa9c93e
+// translation_of: src/data/components/barrel.ts source_hash: 387b63b4705711bd
 // French text for the barrel library page. Code, calls and outputs come from the English file.
 import { overlay } from '../../overlay';
 import { barrel as en } from '../../components/barrel';

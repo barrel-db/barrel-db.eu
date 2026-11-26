@@ -51,7 +51,7 @@ export const vectordb: ComponentContent = {
     { slug: 'rerank', text: 'reranks results' },
   ],
   standalone: { short: 'Yes', text: 'Yes. barrel_embed is always pulled in, even when you supply every vector.' },
-  install: { code: '{barrel_vectordb, "~> 2.5"}', lang: 'erlang', label: 'rebar.config deps' },
+  install: { code: '{barrel_vectordb, "~> 2.6"}', lang: 'erlang', label: 'rebar.config deps' },
   reachedThrough: ['Erlang API', 'barrel facade (`vector_*`, `search*`, BQL table functions)', 'REST `/db/:db/search/*`, MCP `search`'],
   config: [
     { title: 'Store config', rows: [

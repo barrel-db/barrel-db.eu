@@ -1,4 +1,4 @@
-// translation_of: src/data/components/vectordb.ts source_hash: f8bf2e1dc3eea055
+// translation_of: src/data/components/vectordb.ts source_hash: fc77117528429be5
 // French text for the barrel_vectordb library page. Code, calls and outputs come from the English file.
 import { overlay } from '../../overlay';
 import { vectordb as en } from '../../components/vectordb';

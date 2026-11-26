@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/start/install.md
-source_hash: "5614a5abe71ca695"
+source_hash: "8bfbdce996c0ea7c"
 title: Installer
 description: Ajoutez Barrel à un projet Erlang depuis Hex, lancez le serveur depuis son image Docker ou une release, compilez-le depuis l’umbrella, ou compilez barrel-lite pour le navigateur.
 ---
@@ -50,7 +50,7 @@ Elixir et que Barrel tourne à l’intérieur : c’est le mode
 bibliothèques sont sur Hex, le registre de paquets d’Erlang et d’Elixir. Ajoutez `barrel` à `rebar.config` :
 
 ```erlang
-{deps, [{barrel, "~> 1.14"}]}.
+{deps, [{barrel, "~> 1.15"}]}.
 ```
 
 Ajoutez-la à la liste `applications` de votre application dans
@@ -62,7 +62,7 @@ rebar3 compile
 ```
 
 Ajoutez une bibliothèque seule quand vous n’avez besoin que de cette
-partie, par exemple `{barrel_docdb, "~> 3.1"}` pour les documents et la
+partie, par exemple `{barrel_docdb, "~> 3.3"}` pour les documents et la
 réplication sans vecteurs, ou `{barrel_ngram, "~> 0.11"}` pour la
 recherche de sous-chaînes.
 

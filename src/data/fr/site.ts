@@ -1,4 +1,4 @@
-// translation_of: src/data/site.ts source_hash: 8dda10b973b287a0
+// translation_of: src/data/site.ts source_hash: 9878fa57ac2903a4
 // French text for src/data/site.ts. Slugs, versions and status come from the English
 // file, so only the words are kept here.
 import * as en from '../site';
