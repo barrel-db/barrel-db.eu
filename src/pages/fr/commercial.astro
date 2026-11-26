@@ -1,5 +1,5 @@
 ---
-// translation_of: src/pages/commercial.astro source_hash: 12c01bf8751d1789
+// translation_of: src/pages/commercial.astro source_hash: 630da4d9d619e7a2
 import Base from '../../layouts/Base.astro';
 import { localize } from '../../i18n';
 
@@ -50,7 +50,7 @@ const offers = [
     id: 'managed',
     title: 'Barrel DB géré',
     accent: 'coral',
-    text: 'Faites tourner Barrel DB avec l’aide opérationnelle d’Enki Bridge. Disponible pour des partenaires de conception sélectionnés et des utilisateurs en production.',
+    text: 'Faites tourner Barrel DB avec l’aide opérationnelle d’Enki Multimedia. Disponible pour des partenaires de conception sélectionnés et des utilisateurs en production.',
     bullets: [
       'déploiement et mises à jour',
       'supervision et sauvegardes',
@@ -85,16 +85,16 @@ const steps = [
   {
     n: '3',
     title: 'Déploiement, support ou service géré',
-    text: 'Un support commercial dans la durée, de l’aide pour votre propre déploiement, ou un déploiement Barrel géré par Enki Bridge, pour des clients sélectionnés.',
+    text: 'Un support commercial dans la durée, de l’aide pour votre propre déploiement, ou un déploiement Barrel géré par Enki Multimedia, pour des clients sélectionnés.',
   },
 ];
 ---
 
-<Base title="Offre commerciale et Barrel géré" description="Pilotes, hébergement géré et support commercial pour l’IA privée, le RAG, la mémoire des agents et les systèmes en périphérie ou local-first construits sur Barrel, par Enki Bridge.">
+<Base title="Offre commerciale et Barrel géré" description="Pilotes, hébergement géré et support commercial pour l’IA privée, le RAG, la mémoire des agents et les systèmes en périphérie ou local-first construits sur Barrel, par Enki Multimedia.">
   <section class="wrap cm-top">
-    <h1 class="display cm-h1">Faites tourner Barrel en production avec Enki Bridge</h1>
-    <p class="lead">Pilotes à périmètre fixe, hébergement géré et support pour l’IA privée, le RAG, la mémoire des agents et les systèmes en périphérie ou local-first construits sur Barrel.</p>
-    <p class="cm-cta"><a class="button button--primary" href="mailto:hello@barrel-db.eu?subject=Barrel%20commercial">Contacter Enki Bridge</a><a class="button" href={localize('/docs', 'fr')}>Lire la documentation</a></p>
+    <h1 class="display cm-h1">Utiliser Barrel en production</h1>
+    <p class="lead">Enki Multimedia vous aide à utiliser Barrel DB en production. Obtenez du support pour un déploiement existant, construisez un pilote autour de vos données ou discutez d’un déploiement géré.</p>
+    <p class="cm-cta"><a class="button button--primary" href="mailto:sales@enki-multimedia.eu?subject=Barrel%20commercial">Contacter Enki Multimedia</a><a class="button" href={localize('/docs', 'fr')}>Lire la documentation</a></p>
   </section>
 
   <section class="section">
@@ -107,7 +107,7 @@ const steps = [
             <h3 class="h3">{o.title}</h3>
             <p>{o.text}</p>
             <ul>{o.bullets.map((b) => <li>{b}</li>)}</ul>
-            <a href={`mailto:hello@barrel-db.eu?subject=${o.subject}`}>{o.cta}</a>
+            <a href={`mailto:sales@enki-multimedia.eu?subject=${o.subject}`}>{o.cta}</a>
           </section>
         ))}
       </div>

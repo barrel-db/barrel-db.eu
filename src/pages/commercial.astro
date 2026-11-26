@@ -48,7 +48,7 @@ const offers = [
     id: 'managed',
     title: 'Managed Barrel DB',
     accent: 'coral',
-    text: 'Run Barrel DB with operational help from Enki Bridge. Available for selected design partners and production users.',
+    text: 'Run Barrel DB with operational help from Enki Multimedia. Available for selected design partners and production users.',
     bullets: [
       'deployment and upgrades',
       'monitoring and backups',
@@ -83,16 +83,16 @@ const steps = [
   {
     n: '3',
     title: 'Deployment, support, or managed service',
-    text: 'Ongoing commercial support, help with your own deployment, or a selected managed Barrel deployment run by Enki Bridge.',
+    text: 'Ongoing commercial support, help with your own deployment, or a selected managed Barrel deployment run by Enki Multimedia.',
   },
 ];
 ---
 
-<Base title="Commercial support and managed Barrel" description="Commercial pilots, managed hosting and support for private AI, RAG, agent memory and edge or local-first systems built on Barrel, from Enki Bridge.">
+<Base title="Commercial support and managed Barrel" description="Commercial pilots, managed hosting and support for private AI, RAG, agent memory and edge or local-first systems built on Barrel, from Enki Multimedia.">
   <section class="wrap cm-top">
-    <h1 class="display cm-h1">Run Barrel in production with Enki Bridge</h1>
-    <p class="lead">Fixed-scope pilots, managed hosting and support for private AI, RAG, agent memory and edge or local-first systems built on Barrel.</p>
-    <p class="cm-cta"><a class="button button--primary" href="mailto:hello@barrel-db.eu?subject=Commercial%20Barrel">Contact Enki Bridge</a><a class="button" href="/docs">Read the docs</a></p>
+    <h1 class="display cm-h1">Run Barrel in production</h1>
+    <p class="lead">Enki Multimedia helps you run Barrel DB in production. Get support for an existing deployment, build a pilot around your data, or discuss a managed deployment.</p>
+    <p class="cm-cta"><a class="button button--primary" href="mailto:sales@enki-multimedia.eu?subject=Commercial%20Barrel">Talk to Enki Multimedia</a><a class="button" href="/docs">Read the docs</a></p>
   </section>
 
   <section class="section">
@@ -105,7 +105,7 @@ const steps = [
             <h3 class="h3">{o.title}</h3>
             <p>{o.text}</p>
             <ul>{o.bullets.map((b) => <li>{b}</li>)}</ul>
-            <a href={`mailto:hello@barrel-db.eu?subject=${o.subject}`}>{o.cta}</a>
+            <a href={`mailto:sales@enki-multimedia.eu?subject=${o.subject}`}>{o.cta}</a>
           </section>
         ))}
       </div>
