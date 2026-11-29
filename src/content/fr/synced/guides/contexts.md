@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/contexts.md
-source_hash: "0f2f01d95308c0fd"
+source_hash: "3b9b1d02cd5505f5"
 title: "Contextes"
 description: "Un contexte est un jeu de données nommé (une base Barrel aujourd’hui) que vous interrogez avec d’autres contextes, où qu’ils se trouvent : sur ce nœud ou sur d’autres nœuds barrel_server. Vous enregistrez une fiche par contexte sur le nœud auquel votre agent parle, puis vous lancez une seule instruction BQL sur plusieurs contextes par leur nom. Chaque réponse dit quels contextes ont répondu, pourquoi les autres ne l’ont pas fait et ce que couvre chaque réponse."
 source: "docs/guides/contexts.md"
@@ -413,7 +413,7 @@ Chaque erreur a une seule forme sur REST et MCP :
 | `limit_too_large` | 400 | LIMIT ou k au-dessus de 1000. | Baissez-le ; restreignez la clause WHERE. |
 | `too_many_contexts` | 400 | Plus de `details.max_contexts` contextes. | Découpez la requête. |
 | `duplicate_context` | 400 | Un contexte listé deux fois (un nom et son id comptent pour un). | Listez-le une seule fois. |
-| `unsupported_federated_query` | 400 | OFFSET, SUBSCRIBE, UNNEST, une continuation, ORDER BY sur un champ non sélectionné, fusion ordonnée sans ORDER BY ; `details.reason`, `accepted_shapes`. | Réécrivez sous une forme acceptée. |
+| `unsupported_federated_query` | 400 | OFFSET, SUBSCRIBE, UNNEST, une continuation, ORDER BY sur un champ non sélectionné, fusion ordonnée sans ORDER BY, une source enregistrée comme une vue (`registered_source`) ; `details.reason`, `accepted_shapes`. | Réécrivez sous une forme acceptée, ou interrogez directement la base. |
 | `merge_not_allowed` | 400 | Une fusion qui ne convient pas à l’instruction (`score` sur des lignes ou BM25, `ordered` sur une récupération). | Ne précisez pas `merge`. |
 | `merge_not_supported` | 400 | `rrf` ou `rerank`. | Ne précisez pas `merge` ou utilisez `interleave`. |
 | `scores_not_comparable` | 400 | `merge: score` sur des contextes aux embeddings différents ; `details.context`. | Ne précisez pas `merge` (groupé). |

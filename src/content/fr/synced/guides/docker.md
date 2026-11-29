@@ -1,12 +1,12 @@
 ---
 translation_of: src/content/synced/guides/docker.md
-source_hash: "efa192119e5c79a8"
+source_hash: "1cabc24a95d7479f"
 title: "Lancer barrel dans Docker"
-description: "L’image barrel-server lance barrel_server, le nœud HTTP de barrel, avec les backends de pièces jointes système de fichiers et S3. Utilisez-la quand vous voulez un nœud barrel sur un serveur ou dans un cluster sans installer Erlang."
+description: "L’image barrel-server lance barrel_server, le nœud HTTP de barrel, avec les backends de pièces jointes système de fichiers et S3. Elle n’inclut pas barrel_design : ses routes /db/:db/_design répondent donc 501 ; pour les vues, construisez une release design_server (voir Vues maintenues)."
 source: "docs/guides/docker.md"
 ---
 
-L’image `barrel-server` lance `barrel_server`, le nœud HTTP de barrel, avec les backends de pièces jointes système de fichiers et S3. Utilisez-la quand vous voulez un nœud barrel sur un serveur ou dans un cluster sans installer Erlang. Vous la configurez avec des variables d’environnement, ou vous montez votre propre `sys.config` quand il vous en faut plus.
+L’image `barrel-server` lance `barrel_server`, le nœud HTTP de barrel, avec les backends de pièces jointes système de fichiers et S3. Elle n’inclut pas barrel_design : ses routes `/db/:db/_design` répondent donc 501 ; pour les vues, construisez une release `design_server` (voir [Vues maintenues](/fr/docs/guides/design-views#sur-http)). Utilisez-la quand vous voulez un nœud barrel sur un serveur ou dans un cluster sans installer Erlang. Vous la configurez avec des variables d’environnement, ou vous montez votre propre `sys.config` quand il vous en faut plus.
 
 ## Démarrer un nœud
 

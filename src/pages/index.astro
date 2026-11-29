@@ -31,7 +31,7 @@ const places = [
 
 const status = [
   { title: 'Works today', kind: 'today', items: ['Documents, attachments, every version kept', 'Vector, keyword (BM25) and hybrid search', 'Substring and regex search', 'BQL queries and live subscriptions', 'Active-active replication: nodes and browsers', 'Branches and point-in-time recovery', 'Encryption at rest', 'Spaces, sessions, capability tokens, handoffs', 'REST and MCP server'] },
-  { title: 'Optional, needs setup', kind: 'optional', items: ['Local embeddings (Python virtualenv)', 'Cloud embedding providers (API key)', 'Reranking (Python virtualenv)', 'FAISS index backend (system FAISS)', 'S3-compatible attachment storage'] },
+  { title: 'Optional, needs setup', kind: 'optional', items: ['Local embeddings (Python virtualenv)', 'Cloud embedding providers (API key)', 'Reranking (Python virtualenv)', 'FAISS index backend (system FAISS)', 'S3-compatible attachment storage', 'Maintained views and totals (OTP 29)'] },
   { title: 'Planned', kind: 'planned', items: ['Live federated queries across contexts', 'Rank fusion and reranking across contexts', 'Context catalog enrollment'] },
 ];
 
@@ -79,7 +79,7 @@ await db.sync();   // push local writes, then pull` },
       </p>
       <div class="hero-install">
         <p class="small muted">Add it to your rebar.config</p>
-        <code>{'{deps, [{barrel, "~> 1.15"}]}.'}</code>
+        <code>{'{deps, [{barrel, "~> 1.16"}]}.'}</code>
       </div>
     </div>
     <RecordFigure animate caption="One id ties them together. The vector follows every edit and delete of the document, and replication carries the document and its files to other copies." />

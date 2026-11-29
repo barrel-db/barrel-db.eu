@@ -1,4 +1,4 @@
-// translation_of: src/data/docs-nav.ts source_hash: 407c87bf3377ad5c
+// translation_of: src/data/docs-nav.ts source_hash: 73fcd844b13bf964
 // French labels for the docs sidebar. Slugs and order come from the English file.
 import { docsNav as enNav, type NavItem, type NavSection } from '../docs-nav';
 
@@ -24,6 +24,7 @@ const labels: Record<string, string> = {
   'guides/embedding': 'Intégrer barrel dans une application Erlang',
   'guides/record-mode': 'Mode enregistrement',
   'guides/query-bql': 'Interroger avec BQL',
+  'guides/design-views': 'Vues maintenues',
   'store/attachments': 'Pièces jointes',
   'search/hybrid': 'Vectorielle, mots-clés et hybride',
   'search/substring-regex': 'Sous-chaîne et expression régulière',

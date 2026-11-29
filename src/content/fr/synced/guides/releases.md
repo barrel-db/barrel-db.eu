@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/releases.md
-source_hash: "da88fe8820aab409"
+source_hash: "057741033d7b145c"
 title: "Les releases de Barrel"
 description: "Barrel est publié sous forme de bundle : un instantané daté de tout le dépôt, produit chaque fois que des applications changent de version et sont publiées, où chaque application est à la version qu’elle porte à ce commit."
 source: "docs/guides/releases.md"
@@ -28,6 +28,10 @@ Chaque bundle a un tag git `vYYYY.MM.N` et une release GitHub qui contient :
 - des archives tar de `barrel_server` pour Linux x64, Linux arm64 et macOS
   arm64 ;
 - l’image `barrel-server`, `ghcr.io/barrel-db/barrel-server:YYYY.MM.N`.
+
+Les archives tar et l’image sont construites sur OTP 28 sans barrel_design, qui
+nécessite OTP 29 : leurs routes de design répondent 501. Pour les vues sur HTTP,
+construisez vous-même une release `design_server` (voir [Vues maintenues](/fr/docs/guides/design-views#sur-http)).
 
 Les applications ne sont pas taguées séparément. Chaque application est
 publiée sur Hex sous sa propre version, que les notes du bundle enregistrent.

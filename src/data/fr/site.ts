@@ -1,4 +1,4 @@
-// translation_of: src/data/site.ts source_hash: 9878fa57ac2903a4
+// translation_of: src/data/site.ts source_hash: e9ee43768bcd1828
 // French text for src/data/site.ts. Slugs, versions and status come from the English
 // file, so only the words are kept here.
 import * as en from '../site';
@@ -28,6 +28,7 @@ const comp: Record<string, string> = {
   barrel: 'Des enregistrements : document, fichiers et vecteur sous un même identifiant',
   docdb: 'Documents, versions, requêtes, réplication',
   vectordb: 'Index vectoriel, BM25, recherche hybride',
+  design: 'Des vues tenues à jour à chaque écriture',
   ngram: 'Recherche par sous-chaîne et par expression régulière',
   embed: 'Fournisseurs d’embeddings, locaux ou dans le cloud',
   rerank: 'Reclasser les résultats de recherche',

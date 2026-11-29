@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/reference/errors.mdx
-source_hash: "c8e9be754ebbd1f1"
+source_hash: "937fff4abe302c89"
 title: Codes d’erreur
 description: Les erreurs que Barrel renvoie en REST, en MCP et par l’API Erlang, ce que chacune signifie et quoi faire.
 ---
@@ -56,6 +56,19 @@ Une erreur que le serveur ne traduit pas devient un 500 avec le terme Erlang imp
 | 400 | `invalid_max_rows`, `invalid_deadline_ms` | Pas un entier positif (1000 lignes au plus, 300000 ms). |
 | 400 | `subscribe_requires_sse` | Une instruction `SUBSCRIBE` sans `Accept: text/event-stream` ni `?feed=sse`. |
 | dans le flux | `deadline` | L’échéance est passée après l’envoi de quelques lignes ; la dernière ligne NDJSON est `{"error":"deadline"}`. |
+
+## Designs et vues
+
+| Statut | error | Signification et correction |
+|---|---|---|
+| 501 | `designs_unavailable` | Le serveur a été construit sans barrel_design, comme l’image officielle. Construisez une release `design_server`. |
+| 403 | `auth_required` | Une installation, une désinstallation ou une reconstruction sur un serveur sans authentification. Configurez l’authentification, ou définissez `designs => #{allow_unauthenticated_management => true}`. |
+| 403 | `reserved_for_design_service` | Une écriture dans les enregistrements propres à barrel_design. Seul barrel_design les écrit. |
+| 413 | `too_large` | Un corps d’installation au-delà de `designs => #{max_install_body}` (24 Mio), ou un module ou un manifeste au-delà de sa limite. |
+| 503 | `timeout` + `reached` | Un `wait_for` ou une échéance de lecture a expiré. Gardez les `rows` reçues, et continuez avec la `continuation` quand il y en a une. |
+| 503 | `building` | La première construction de la vue n’est pas terminée. Réessayez, ou attendez avec `wait_for`. |
+| 409 | `stale_cursor` | Le snapshot de la continuation a disparu (inutilisé pendant 30 secondes, évincé, ou son design retiré). Recommencez la lecture. |
+| 400 | `invalid_continuation` | La continuation appartient à une autre lecture, à un autre nœud ou à une autre instance de la base. |
 
 ## Recherche
 
@@ -150,6 +163,8 @@ Une requête sans token sur un serveur verrouillé reçoit un HTTP 401. Les erre
 | `{error, {invalid_provenance, _}}` | Champs de provenance trop longs. |
 | `{error, {invalid_condition, C}}` | Une condition `find` invalide. |
 | `{error, db_restarted}` | Un flux ou un envoi de pièce jointe a survécu à un redémarrage de la base. Rouvrez-le ; l’envoi n’a rien publié. |
+| `{error, paths_registry_unavailable}` | L’ouverture d’une base n’a pas pu confirmer en moins de 2 secondes qu’elle détient son répertoire. Relancez l’ouverture. |
+| `{error, {reserved_path, _}}` | Le répertoire de la base est réservé à une application (`reserved_paths` ou `reserve_path/1`). Choisissez un autre nom ou un autre `data_dir`. |
 | `{error, upload_expired}` | Un envoi laissé ouvert plus longtemps que `att_upload_timeout` (3600 s). |
 | `{error, {read_only_upgrade_needed, _}}` | Des magasins qui demandent une mise à niveau, ouverts en lecture seule. Ouvrez une fois en écriture. |
 

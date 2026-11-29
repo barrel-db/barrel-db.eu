@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/rest-server.md
-source_hash: "1177802c3f795bb6"
+source_hash: "49063752eb6c7771"
 title: "Lancer le serveur REST"
 description: "barrel_server expose la base barrel comme une API REST/JSON avec livery. Par défaut il sert du HTTP/1.1 en clair ; HTTP/2 et HTTP/3 (sur TLS) s’activent via la configuration listeners (voir synchronization). Il ne contient aucune logique de base de données : chaque handler appelle le module barrel via un gestionnaire de cycle de vie des bases."
 source: "docs/guides/rest-server.md"
@@ -186,6 +186,73 @@ Enregistrer des fiches, gérer les ensembles de travail, importer et passer hors
 ligne nécessitent un jeton global. Les jetons des serveurs distants vivent dans
 les `ctx_credentials` du nœud, jamais dans une fiche.
 
+## Designs et vues
+
+Avec barrel_design dans la release (`rebar3 as design_server release -n barrel_server`,
+OTP 29), les routes `design` installent des designs et lisent leurs vues. Sans
+lui, elles répondent 501 `designs_unavailable` ; l’image officielle et les
+archives tar sont construites sans lui.
+
+```
+GET    /db/:db/_design                           designs installés
+GET    /db/:db/_design/_published                états de publication
+GET    /db/:db/_design/:name                     un manifeste en JSON
+PUT    /db/:db/_design/:name                     installer : {"design", "modules", "publish"}
+DELETE /db/:db/_design/:name                     désinstaller (?withdraw=true signe un retrait)
+GET    /db/:db/_design/:name/_view/:view         requête
+POST   /db/:db/_design/:name/_view/:view/_refresh
+GET    /db/:db/_design/:name/_view/:view/_status
+POST   /db/:db/_design/:name/_view/:view/_rebuild
+```
+
+```console
+$ curl -XPUT localhost:8080/db/sales/_design/totals -H 'content-type: application/json' \
+    -H "authorization: Bearer $TOKEN" \
+    -d '{"design": {"name": "totals", "version": 1, "views": {"by_customer": {
+          "select": "SELECT * FROM db WHERE type = '\''sale'\''",
+          "key": {"path": ["customer"], "type": "text"},
+          "value": {"path": ["cents"], "type": "i64"}, "reduce": "_sum"}}}}'
+$ curl "localhost:8080/db/sales/_design/totals/_view/by_customer?group_level=exact" \
+    -H "authorization: Bearer $TOKEN"
+```
+
+- Les modules voyagent dans le même corps : `"modules": {"<sha256 hex>": {"wat": "(module ...)"}}`
+  en JSON, ou des chaînes d’octets en CBOR (`content-type: application/cbor`).
+- Un design qui exécute du Wasm nécessite un principal global (bearer global,
+  requête signée ou mTLS). Un jeton de capacité avec `admin` installe les
+  designs natifs, désinstalle et reconstruit ;
+  `designs => #{wasm_installers => db_admins}` lui permet aussi d’installer du
+  Wasm, qui exécute son code dans ce nœud.
+- Sans authentification, installer, désinstaller et reconstruire répondent 403
+  `auth_required`, sauf avec `designs => #{allow_unauthenticated_management => true}`.
+- Un corps d’installation est plafonné par `designs => #{max_install_body => Bytes}`
+  (24 Mio) : un corps plus grand répond 413 avant d’être lu.
+- Paramètres de requête : `key`, `start_key`, `end_key` et `key_prefix` en JSON,
+  `inclusive_end`, `limit`, `reduce`, `group_level` (un nombre ou `exact`),
+  `timeout_ms`, `continuation` (le jeton de la page précédente) et `wait_for`
+  (`<instance_id>.<base64url last_seq>`). Les jetons et les séquences sont en
+  base64url sans remplissage. HTTP n’a pas de `pin`, il ne renvoie donc jamais
+  `page_start`.
+
+Chaque requête a sa propre échéance. Une lecture de vue répond :
+
+| Statut | Corps | Que faire |
+|---|---|---|
+| 200 | `{"rows": [...], "generation", "status", "checkpoint", "continuation"}` | D’autres lignes suivent quand `continuation` est présent : renvoyez-le avec les mêmes paramètres de sélection. |
+| 503 | `{"error": "timeout", "rows": [...], "reached": {...}, "continuation": "..."}` | L’échéance a coupé la lecture après qu’elle a progressé : gardez `rows` une seule fois et continuez avec le nouveau jeton. |
+| 503 | `{"error": "timeout", "rows": [], "reached": {...}}` | L’échéance est arrivée d’abord et rien n’a progressé : relancez la même requête, un nombre limité de fois. |
+| 503 | `{"error": "timeout", "reached": {"instance_id", "last_seq"}}`, `"reached": "building"`, ou pas de `reached` | Un `wait_for` a expiré avant qu’aucune ligne ne soit lue : le checkpoint atteint, une première construction encore en cours, ou un worker qui n’a pas répondu. |
+| 503 | `{"error": "building", "checkpoint": {...}}` | La première construction n’est pas terminée. |
+| 409 | `{"error": "stale_cursor"}` | Le snapshot du jeton a disparu (inutilisé pendant 30 s, évincé, ou son design désactivé) : recommencez la lecture. |
+| 400 | `{"error": "invalid_continuation"}` | Le jeton appartient à une autre lecture, à un autre nœud ou à une autre instance de la base. |
+
+`POST .../_refresh` répond 200 `{"checkpoint": ...}`, ou 503 avec les mêmes
+corps `timeout` qu’un `wait_for`.
+- Les documents de déclaration (ids commençant par `barrel_design:`) nécessitent
+  `admin` pour être écrits depuis un jeton de capacité, et le catalogue de
+  barrel_design (documents locaux sous `barrel_design/`) n’est jamais accessible
+  en écriture depuis l’extérieur, quel que soit le principal.
+
 ## Authentification
 
 Sans configuration, le serveur est ouvert. Définissez des jetons bearer pour le
@@ -207,7 +274,7 @@ de vie des bases (`PUT`/`DELETE /db/:db`), `_timeline` et toute route non
 couverte restent interdits aux jetons de capacité (403, fermé par défaut) ; pour
 les routes de contextes, voir
 [Contextes et ensembles de travail](#contextes-et-ensembles-de-travail). Un jeton
-expiré ou inconnu répond 401{nb}; un jeton valide utilisé sur un autre espace, ou
+expiré ou inconnu répond 401 ; un jeton valide utilisé sur un autre espace, ou
 sans le droit qu’exige la route, répond 403. `/mcp` s’authentifie via son
 propre fournisseur, qui couvre les deux sortes. Voir [spaces](/fr/docs/guides/spaces),
 [mcp](/fr/docs/guides/mcp) et [barrel-lite](/fr/docs/guides/barrel-lite).
@@ -280,5 +347,6 @@ $ curl localhost:8080/db/mydb/changes
   avec authentification bearer, requêtes signées Ed25519 et mTLS (toutes
   optionnelles ; bearer par défaut). Le service HTTP/2 et HTTP/3 est disponible
   (optionnel via `listeners`) ; notez que H3 sert en TLS mais ne filtre pas
-  encore par certificat client. gRPC, WebTransport, un adaptateur socket unix et
-  OpenAPI viendront dans des phases ultérieures.
+  encore par certificat client. gRPC, WebTransport et un adaptateur socket unix
+  viendront dans des phases ultérieures. Les routes sont décrites dans
+  `apps/barrel_server/priv/openapi.yaml`.

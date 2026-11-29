@@ -1,4 +1,4 @@
-// translation_of: src/data/components/server.ts source_hash: faddfc3406471770
+// translation_of: src/data/components/server.ts source_hash: fc978ed1ea0b6cd9
 // French text for the barrel_server library page. Code, calls and outputs come from the English file.
 import { overlay } from '../../overlay';
 import { server as en } from '../../components/server';
@@ -14,9 +14,9 @@ export const server = overlay(en, {
   notWhen: [
     'Tout tourne dans un seul nœud Erlang : appelez directement [barrel](/product/barrel).',
   ],
-  external: 'livery (HTTP/1.1, HTTP/2, HTTP/3) et barrel_mcp 4.5.1',
+  external: 'livery (HTTP/1.1, HTTP/2, HTTP/3) et barrel_mcp 4.5.3',
   standalone: { short: 'Oui, comme service', text: 'Oui, comme service. Il apporte avec lui barrel, barrel_docdb, barrel_spaces et barrel_ngram. Vous pouvez aussi monter ses routes dans votre propre application livery.' },
-  install: { label: 'dépendances rebar.config', note: 'Dans l’umbrella : `rebar3 as server compile`, ou `rebar3 as server,prod release -n barrel_server`.' },
+  install: { label: 'dépendances rebar.config', note: 'Dans l’umbrella : `rebar3 as server compile`, ou `rebar3 as server,prod release -n barrel_server`. Pour les vues maintenues, `rebar3 as design_server release -n barrel_server` sur OTP 29 ajoute barrel_design.' },
   reachedThrough: ['REST sur HTTP/1.1, HTTP/2 ou HTTP/3', 'MCP (Streamable HTTP) sur `/mcp`', 'le protocole `_sync`'],
   config: [
     { title: 'Environnement de l’application (barrel_server)', rows: [
@@ -29,6 +29,7 @@ export const server = overlay(en, {
       { def: 'aucun', meaning: '`#{origins, expose, max_age}`' },
       { def: 'activé', meaning: '`enabled`, `allowed_origins`, `resources`' },
       { def: 'aucune', meaning: 'Options d’ouverture par défaut de chaque base (BM25, embedder)' },
+      { def: 'aucun', meaning: '`#{wasm_installers => db_admins}` permet aux administrateurs d’une base d’installer du Wasm ; `allow_unauthenticated_management` ; `max_install_body` (24 Mio)' },
     ] },
   ],
   api: [
@@ -48,6 +49,11 @@ export const server = overlay(en, {
       { task: 'Espaces, autorisations' },
       { task: 'Passations', returns: 'documents de passation' },
       { task: 'Contextes', returns: 'lignes, sources, résumé' },
+    ] },
+    { title: 'Designs et vues (REST, compilation design_server)', rows: [
+      { task: 'Installer, lister, désinstaller des designs', returns: 'le résultat de l’installation ; 501 `designs_unavailable` sans barrel_design' },
+      { task: 'Lire une vue', returns: '`{"rows"}`, une `continuation` quand d’autres lignes suivent' },
+      { task: 'Rafraîchir, état, reconstruire', returns: 'checkpoint et état' },
     ] },
     { title: 'MCP et intégration', rows: [
       { task: 'Outils pour agents', returns: '39 outils : db, doc, query, search, branch, space, session, handoff, context' },
@@ -69,6 +75,7 @@ export const server = overlay(en, {
   ],
   guides: [
     { label: 'Lancer le serveur' },
+    { label: 'Vues maintenues' },
     { label: 'Point d’accès MCP' },
     { label: 'Authentification' },
     { label: 'Intégrer le serveur dans une application' },

@@ -7,7 +7,7 @@ This page shows how to build the barrel umbrella and run its tests the way CI do
 
 ## Requirements
 
-- Erlang/OTP 26 or later. CI runs OTP 28 (OTP 29 for barrel_embed alone).
+- Erlang/OTP 26 or later. CI runs OTP 28, and OTP 29 for barrel_embed and barrel_design, which needs it.
 - rebar3, CMake, a C and C++ compiler, and the compression libraries RocksDB links: on Debian, `cmake build-essential libssl-dev zlib1g-dev libsnappy-dev liblz4-dev libzstd-dev`.
 - Python 3 with `venv`, for the embedding and reranking tests that start a model.
 - Docker with the Compose plugin, for the end-to-end scripts only.
@@ -28,6 +28,8 @@ The default build has barrel_crypto, barrel_docdb, barrel_ngram, barrel_vectordb
 | `s3` | barrel_att_s3 | `rebar3 as s3 compile` |
 | `faiss` | barrel_faiss (needs the FAISS library, OpenMP, BLAS) | `rebar3 as faiss compile` |
 | `s3_server` | barrel_server and barrel_att_s3 together | `rebar3 as s3_server compile` |
+| `design` | barrel_design (OTP 29) | `rebar3 as design compile` |
+| `design_server` | barrel_server with barrel_design (OTP 29) | `rebar3 as design_server release -n barrel_server` |
 | `prod` | a release that includes ERTS | `rebar3 as server,prod release -n barrel_server` |
 | `test` | meck, for the suites | `rebar3 as test ...` |
 
@@ -63,6 +65,14 @@ The server suites (REST, sync, auth, spaces, MCP, timeline, encryption) run unde
 ```shell
 rebar3 as server compile
 rebar3 as server ct
+```
+
+barrel_design runs under its own profile, on OTP 29, and the design routes of the server under `design_server`:
+
+```shell
+rebar3 as design eunit --app barrel_design
+rebar3 as design ct --dir apps/barrel_design/test
+rebar3 as design_server ct --dir apps/barrel_server/test --suite barrel_server_design_SUITE
 ```
 
 The optional backends:

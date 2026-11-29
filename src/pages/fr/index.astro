@@ -1,5 +1,5 @@
 ---
-// translation_of: src/pages/index.astro source_hash: 4e9c06983d530a64
+// translation_of: src/pages/index.astro source_hash: 71287675dea6857f
 import Base from '../../layouts/Base.astro';
 import RecordFigure from '../../components/RecordFigure.astro';
 import TwoSiteDemo from '../../components/demos/TwoSiteDemo.astro';
@@ -34,7 +34,7 @@ const places = [
 
 const status = [
   { title: 'Fonctionne aujourd’hui', kind: 'today', items: ['Documents, pièces jointes, chaque version gardée', 'Recherche vectorielle, par mots-clés (BM25) et hybride', 'Recherche par sous-chaîne et par expression régulière', 'Requêtes BQL et abonnements en direct', 'Réplication active-active : nœuds et navigateurs', 'Branches et restauration à un instant donné', 'Chiffrement au repos', 'Espaces, sessions, jetons de capacité, passations', 'Serveur REST et MCP'] },
-  { title: 'Optionnel, à installer', kind: 'optional', items: ['Embeddings locaux (virtualenv Python)', 'Fournisseurs d’embeddings dans le cloud (clé d’API)', 'Reclassement (virtualenv Python)', 'Moteur d’index FAISS (FAISS du système)', 'Stockage des pièces jointes compatible S3'] },
+  { title: 'Optionnel, à installer', kind: 'optional', items: ['Embeddings locaux (virtualenv Python)', 'Fournisseurs d’embeddings dans le cloud (clé d’API)', 'Reclassement (virtualenv Python)', 'Moteur d’index FAISS (FAISS du système)', 'Stockage des pièces jointes compatible S3', 'Vues maintenues et totaux (OTP 29)'] },
   { title: 'Prévu', kind: 'planned', items: ['Requêtes fédérées en direct sur plusieurs contextes', 'Fusion des classements et reclassement sur plusieurs contextes', 'Inscription des contextes dans un catalogue'] },
 ];
 
@@ -82,7 +82,7 @@ await db.sync();   // envoie les écritures locales, puis récupère` },
       </p>
       <div class="hero-install">
         <p class="small muted">Ajoutez-le à votre rebar.config</p>
-        <code>{'{deps, [{barrel, "~> 1.15"}]}.'}</code>
+        <code>{'{deps, [{barrel, "~> 1.16"}]}.'}</code>
       </div>
     </div>
     <RecordFigure animate caption="Un identifiant les relie. Le vecteur suit chaque modification et chaque suppression du document, et la réplication emporte le document et ses fichiers vers les autres copies." />

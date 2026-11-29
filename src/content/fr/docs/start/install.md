@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/start/install.md
-source_hash: "8bfbdce996c0ea7c"
+source_hash: "4fe0cc402f8186b4"
 title: Installer
 description: Ajoutez Barrel à un projet Erlang depuis Hex, lancez le serveur depuis son image Docker ou une release, compilez-le depuis l’umbrella, ou compilez barrel-lite pour le navigateur.
 ---
@@ -50,7 +50,7 @@ Elixir et que Barrel tourne à l’intérieur : c’est le mode
 bibliothèques sont sur Hex, le registre de paquets d’Erlang et d’Elixir. Ajoutez `barrel` à `rebar.config` :
 
 ```erlang
-{deps, [{barrel, "~> 1.15"}]}.
+{deps, [{barrel, "~> 1.16"}]}.
 ```
 
 Ajoutez-la à la liste `applications` de votre application dans
@@ -62,7 +62,7 @@ rebar3 compile
 ```
 
 Ajoutez une bibliothèque seule quand vous n’avez besoin que de cette
-partie, par exemple `{barrel_docdb, "~> 3.3"}` pour les documents et la
+partie, par exemple `{barrel_docdb, "~> 3.4"}` pour les documents et la
 réplication sans vecteurs, ou `{barrel_ngram, "~> 0.11"}` pour la
 recherche de sous-chaînes.
 
@@ -86,13 +86,15 @@ fichiers et S3 :
 
 ```shell
 docker run -p 8080:8080 -v barrel-data:/data \
-  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.11.9
+  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.11.14
 ```
 
-Fixez un tag de release comme `2026.11.9` en production ; `latest` suit
+Fixez un tag de release comme `2026.11.14` en production ; `latest` suit
 la release la plus récente. [Exécuter barrel dans
 Docker](/fr/docs/guides/docker) liste les réglages et explique comment
-monter votre propre configuration.
+monter votre propre configuration. L’image n’inclut pas
+[barrel_design](/fr/product/design) : pour les vues maintenues, compilez
+le serveur vous-même (voir plus bas).
 
 ## Lancer le serveur depuis une archive tar de release
 
@@ -101,12 +103,12 @@ pour Linux x64, Linux arm64 et macOS arm64. Elle embarque son propre
 runtime Erlang :
 
 ```shell
-mkdir barrel && tar xzf barrel_server-2026.11.9-linux-x64.tar.gz -C barrel
+mkdir barrel && tar xzf barrel_server-2026.11.14-linux-x64.tar.gz -C barrel
 barrel/bin/barrel_server foreground
 ```
 
 Téléchargez-la depuis la page de la release, ou avec
-`gh release download v2026.11.9 --repo barrel-db/barrel`. Voir
+`gh release download v2026.11.14 --repo barrel-db/barrel`. Voir
 [Versions publiées](/fr/docs/guides/releases).
 
 ## Compiler le serveur depuis l’umbrella
@@ -129,6 +131,13 @@ copiez sur une machine et démarrez :
 
 ```shell
 rebar3 as server,prod release -n barrel_server
+```
+
+Pour les [vues maintenues](/fr/docs/guides/design-views), compilez-le
+plutôt avec barrel_design, sur Erlang/OTP 29 :
+
+```shell
+rebar3 as design_server release -n barrel_server
 ```
 
 [Démarrage rapide : serveur](/fr/docs/start/quickstart-server) le lance.

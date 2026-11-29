@@ -43,9 +43,9 @@ export const server: ComponentContent = {
     'Everything runs in one Erlang node: call [barrel](/product/barrel) directly.',
   ],
   dependsOn: ['barrel', 'docdb', 'spaces', 'ngram'],
-  external: 'livery (HTTP/1.1, HTTP/2, HTTP/3) and barrel_mcp 4.5.1',
+  external: 'livery (HTTP/1.1, HTTP/2, HTTP/3) and barrel_mcp 4.5.3',
   standalone: { short: 'Yes, as a service', text: 'Yes, as a service. It brings barrel, barrel_docdb, barrel_spaces and barrel_ngram with it. You can also mount its routes inside your own livery app.' },
-  install: { code: '{barrel_server, "~> 1.16"}', lang: 'erlang', label: 'rebar.config deps', note: 'In the umbrella: `rebar3 as server compile`, or `rebar3 as server,prod release -n barrel_server`.' },
+  install: { code: '{barrel_server, "~> 1.17"}', lang: 'erlang', label: 'rebar.config deps', note: 'In the umbrella: `rebar3 as server compile`, or `rebar3 as server,prod release -n barrel_server`. For maintained views, `rebar3 as design_server release -n barrel_server` on OTP 29 adds barrel_design.' },
   reachedThrough: ['REST over HTTP/1.1, HTTP/2 or HTTP/3', 'MCP (Streamable HTTP) at `/mcp`', 'the `_sync` wire'],
   config: [
     { title: 'App env (barrel_server)', rows: [
@@ -58,6 +58,7 @@ export const server: ComponentContent = {
       { key: 'cors', def: 'none', meaning: '`#{origins, expose, max_age}`' },
       { key: 'mcp', def: 'enabled', meaning: '`enabled`, `allowed_origins`, `resources`' },
       { key: 'open_opts', def: 'none', meaning: 'Default open options for every database (BM25, embedder)' },
+      { key: 'designs', def: 'none', meaning: '`#{wasm_installers => db_admins}` lets database admins install Wasm; `allow_unauthenticated_management`; `max_install_body` (24 MiB)' },
     ] },
   ],
   api: [
@@ -77,6 +78,11 @@ export const server: ComponentContent = {
       { task: 'Spaces, grants', call: 'POST /spaces, /spaces/:space/grants', returns: '`{"space"}`, `{"token","grant"}`' },
       { task: 'Handoffs', call: 'POST /handoffs, /handoffs/accept, /handoffs/complete', returns: 'handoff documents' },
       { task: 'Contexts', call: 'POST /contexts/_query', returns: 'rows, sources, summary' },
+    ] },
+    { title: 'Designs and views (REST, design_server build)', rows: [
+      { task: 'Install, list, uninstall designs', call: 'PUT, GET, DELETE /db/:db/_design/:name', returns: 'the install result; 501 `designs_unavailable` without barrel_design' },
+      { task: 'Read a view', call: 'GET /db/:db/_design/:name/_view/:view', returns: '`{"rows"}`, a `continuation` when more rows follow' },
+      { task: 'Refresh, status, rebuild', call: 'POST _refresh, GET _status, POST _rebuild under the view', returns: 'checkpoint and status' },
     ] },
     { title: 'MCP and embedding', rows: [
       { task: 'Agent tools', call: 'POST /mcp (tools/list, tools/call)', returns: '39 tools: db, doc, query, search, branch, space, session, handoff, context' },
@@ -98,6 +104,7 @@ export const server: ComponentContent = {
   ],
   guides: [
     { label: 'Run the server', href: '/docs/guides/rest-server' },
+    { label: 'Maintained views', href: '/docs/guides/design-views' },
     { label: 'MCP endpoint', href: '/docs/guides/mcp' },
     { label: 'Authentication', href: '/docs/security/authentication' },
     { label: 'Embed the server in an app', href: '/docs/guides/embedding-barrel-server' },

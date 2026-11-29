@@ -26,7 +26,7 @@ SELECT select_list FROM source [ [AS] alias ]
 ```
 
 - `select_list` is `*`, or paths with an optional `AS name`, separated by commas. The id is always returned.
-- `source` is a collection name, or a search table function. The collection name is only an alias: the database comes from the call.
+- `source` is a collection name, a search table function, or a [registered source](#registered-sources). The collection name is only an alias: the database comes from the call.
 - `ORDER BY` takes one key.
 
 ```sql
@@ -102,6 +102,23 @@ ORDER BY h._score DESC
 - The function over-fetches (3 times `k` by default, at most 1000; the `overfetch` option of `barrel:query/3` changes it), joins each hit to its document, applies `WHERE`, and returns up to `k` rows. A selective filter can return fewer.
 - `_score` and `_distance` can be selected or ordered, never filtered in `WHERE`.
 
+## Registered sources
+
+An application can serve its own rows as a `FROM` source, by name, with an alias. barrel_design registers its views as `view`:
+
+```sql
+SELECT v.id, v.key, v.value
+FROM view('receivables', 'open_by_customer') AS v
+WHERE v.key[0] = 'Ada' ORDER BY v.key
+```
+
+- Arguments are literals or parameters; the source checks them. It may use the `WHERE` conditions to read less, and BQL applies them again to every row.
+- A query streams when it has no `ORDER BY`, or orders by what the source already produces, and has no `LIMIT`, `OFFSET` or `UNNEST`. Any other query is materialized: BQL buffers at most `max_rows` rows (100,000 by default).
+- One deadline covers the call: `deadline`, `timeout_ms`, or the source's own default. A streaming query cut by it returns the rows it read and, when it can resume, a `continuation`.
+- `SUBSCRIBE` does not work on a registered source, and a federated [context query](/docs/guides/contexts) refuses one.
+
+See [Query with BQL](/docs/guides/query-bql#registered-sources) to write a source, and [Maintained views](/docs/guides/design-views#query-a-view-from-bql) for the `view` source.
+
 ## Live queries
 
 Append `SUBSCRIBE` to get the matching rows, then a message for every row that is added, changes or leaves.
@@ -120,7 +137,7 @@ Queries without `ORDER BY`, `UNNEST` or `LIMIT` stream: pass `chunk_size`, then 
 
 ## Refused statements
 
-These are not in the grammar at all, so they are syntax errors: aggregates such as `COUNT(*)`, `GROUP BY`, joins, `DISTINCT`, subqueries and functions in the select list.
+These are not in the grammar at all, so they are syntax errors: aggregates such as `COUNT(*)`, `GROUP BY`, joins, `DISTINCT`, subqueries and functions in the select list. For totals by category, read a [maintained view](/docs/guides/design-views).
 
 The compiler refuses these with `{error, {invalid_query, {Line, Col}, Code}}`:
 

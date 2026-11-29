@@ -26,6 +26,7 @@ export const docsNav: NavSection[] = [
     { label: 'Embed barrel in an Erlang app', slug: 'guides/embedding' },
     { label: 'Record mode', slug: 'guides/record-mode' },
     { label: 'Query with BQL', slug: 'guides/query-bql' },
+    { label: 'Maintained views', slug: 'guides/design-views' },
     { label: 'Attachments', slug: 'store/attachments' },
   ] },
   { title: 'Search', items: [
