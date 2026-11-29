@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/reference/barrel-api.md
-source_hash: "57d79bc59ede40b4"
+source_hash: "c3b8bea54191c64b"
 title: API Barrel
 description: Le module barrel, point d’entrée de la base intégrée, par domaine, avec les autres modules que vous appelez à côté.
 ---
@@ -45,11 +45,11 @@ Ouvrez depuis un processus de longue durée : le magasin de vecteurs est lié �
 | Fonction | Description |
 |---|---|
 | `query/2,3` | Exécute une instruction ; renvoie `{ok, Rows, Meta}`. Options : `params`, `chunk_size`, `continuation`, `overfetch`. |
-| `query_fold/5` | Replie les lignes sans construire la liste complète. |
+| `query_fold/5` | Replie les lignes sans construire la liste complète. Un callback renvoie `{stop, Acc}`, ou `{stop_before, Acc}` quand il n’a pas utilisé la ligne qu’il a reçue ; un fold coupé par son échéance renvoie `{timeout, Acc, Meta}`, avec une `continuation` quand il peut reprendre. |
 | `explain_query/2,3` | Le plan et ses avertissements. |
 | `subscribe_query/2,3`, `unsubscribe_query/1` | Requêtes en direct depuis une instruction `SUBSCRIBE`. Options : `params`, `owner`. |
 
-Les fonctions de table de recherche `vector_top_k`, `bm25_top_k` et `hybrid_top_k` ne s’exécutent que via ces appels. Voir la [référence BQL](/fr/docs/reference/bql).
+Les fonctions de table de recherche `vector_top_k`, `bm25_top_k` et `hybrid_top_k` ne s’exécutent que via ces appels. Ces appels lisent aussi les [sources enregistrées](/fr/docs/reference/bql#sources-enregistrées), comme les vues de barrel_design ; une requête de contexte fédérée les refuse. Voir la [référence BQL](/fr/docs/reference/bql).
 
 ## Pièces jointes
 

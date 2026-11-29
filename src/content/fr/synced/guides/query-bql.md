@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/query-bql.md
-source_hash: "3862c26fd6ba15b8"
+source_hash: "a24159a53b83027a"
 title: "Interroger avec BQL"
 description: "BQL est le langage de requête de barrel, un dialecte de PartiQL (SQL pour JSON) : une seule instruction SELECT interroge les documents, la recherche vectorielle et la recherche par mots-clés, avec des abonnements en direct. Lisez ce guide si vous voulez interroger barrel avec une chaîne de requête plutôt qu’avec les maps de spécification structurées de find/2, ou joindre les résultats vectoriels et BM25 à leurs documents."
 source: "docs/guides/query-bql.md"
@@ -170,6 +170,42 @@ WHERE h.lang = 'en'
   filtrage fort peut en renvoyer moins. L’ordre par défaut est le rang de
   recherche.
 
+## Sources enregistrées
+
+Une application peut servir ses propres lignes comme source de FROM. Elle
+enregistre un module qui implémente le behaviour `barrel_bql_source`, et les
+requêtes l’atteignent par son nom. barrel_design enregistre ses vues de cette
+façon (voir [Vues maintenues](/fr/docs/guides/design-views#interroger-une-vue-depuis-bql)).
+
+```erlang
+ok = barrel_bql:register_source(<<"rows">>, my_rows_source),
+{ok, Rows, _} = barrel_docdb:query(Db,
+    <<"SELECT v.id, v.n FROM rows(10) AS v WHERE v.n > 3 ORDER BY v.n">>).
+```
+
+- L’alias est obligatoire. Les arguments sont des littéraux ou des `$param` ;
+  la source les valide.
+- La source peut se servir des conditions du WHERE pour lire moins, et BQL les
+  applique de nouveau à chaque ligne qu’elle renvoie.
+- Une requête est envoyée en flux quand elle n’a pas d’`ORDER BY`, ou trie
+  selon ce que la source produit déjà, et n’a ni `LIMIT`, ni `OFFSET`, ni
+  `UNNEST`. Elle renvoie un morceau par appel, avec une continuation. Toute
+  autre requête est matérialisée : BQL garde au plus `max_rows` lignes en
+  mémoire (100 000 par défaut), puis les trie ou les coupe, et ne renvoie pas
+  de continuation.
+- Une seule échéance couvre un appel : `deadline`, `timeout_ms`, ou la valeur
+  par défaut de la source. Une requête en flux coupée par elle répond
+  `{error, {timeout, #{rows, continuation}}}` (un fold : `{timeout, Acc, Meta}`)
+  quand elle a atteint une position d’où elle peut reprendre, et sans
+  continuation quand elle n’a pas progressé. Une requête matérialisée répond
+  `{error, {timeout, M}}` sans continuation. Une continuation passée à une
+  requête matérialisée répond `{error, {unsupported, continuation}}`.
+- Un callback de fold renvoie `{stop, Acc}` quand il a utilisé la ligne qu’il a
+  reçue et `{stop_before, Acc}` quand il ne l’a pas utilisée ; le fold d’une
+  source qui peut rejouer ses pages reprend à la première ligne qu’il n’a pas
+  utilisée.
+- `SUBSCRIBE` n’est pas pris en charge sur une source enregistrée.
+
 ## Requêtes en direct
 
 Ajoutez `SUBSCRIBE` et abonnez-vous au lieu d’exécuter : vous recevez le
@@ -223,9 +259,12 @@ EventSource de navigateur sur `GET /db/:db/query?q=...`) et envoient en flux des
 
 ## Notes
 
-- Périmètre de la v1 : SELECT, WHERE, ORDER BY (une clé), LIMIT/OFFSET, UNNEST
-  (un seul), les trois fonctions de table, SUBSCRIBE. Pas de jointures, pas de
-  GROUP BY, pas de chemins avec joker `[*]` (utilisez UNNEST).
+- Périmètre : SELECT, WHERE, ORDER BY (une clé), LIMIT/OFFSET, UNNEST
+  (un seul), les trois fonctions de table, les sources enregistrées, SUBSCRIBE.
+  Pas de jointures, pas de GROUP BY, pas de chemins avec joker `[*]` (utilisez
+  UNNEST).
+- Une requête fédérée sur des contextes refuse les sources enregistrées ;
+  interrogez directement la base.
 - ORDER BY, UNNEST et LIMIT/OFFSET matérialisent leur résultat (borné) avant de
   répondre ; les filtres simples sont envoyés en flux.
 - Un `SELECT` de projections étroites lit tout de même les documents complets ;

@@ -43,11 +43,11 @@ Open from a long-lived process: the vector store is linked to the caller unless 
 | Function | Description |
 |---|---|
 | `query/2,3` | Run a statement; returns `{ok, Rows, Meta}`. Options: `params`, `chunk_size`, `continuation`, `overfetch`. |
-| `query_fold/5` | Fold rows without building the full list. |
+| `query_fold/5` | Fold rows without building the full list. A callback returns `{stop, Acc}`, or `{stop_before, Acc}` when it did not use the row it was given; a fold cut by its deadline returns `{timeout, Acc, Meta}`, with a `continuation` when it can resume. |
 | `explain_query/2,3` | The plan and its warnings. |
 | `subscribe_query/2,3`, `unsubscribe_query/1` | Live queries from a `SUBSCRIBE` statement. Options: `params`, `owner`. |
 
-The search table functions `vector_top_k`, `bm25_top_k` and `hybrid_top_k` run only through these calls. See the [BQL reference](/docs/reference/bql).
+The search table functions `vector_top_k`, `bm25_top_k` and `hybrid_top_k` run only through these calls. These calls also read [registered sources](/docs/reference/bql#registered-sources), such as barrel_design views; a federated context query refuses those. See the [BQL reference](/docs/reference/bql).
 
 ## Attachments
 

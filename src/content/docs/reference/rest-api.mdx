@@ -4,7 +4,7 @@ description: Every barrel_server HTTP route with its method, path, auth class, r
 ---
 import Callout from '../../../components/Callout.astro';
 
-This is the list of every route barrel_server serves, with who may call it, what to send and what comes back. Use it when you write a client by hand or check what a route does; the [server guide](/docs/guides/rest-server) shows the same routes in a worked session. It is built from the route table in `barrel_server_api.erl` (barrel_server 1.14.0), and the example answers were captured from a running server.
+This is the list of every route barrel_server serves, with who may call it, what to send and what comes back. Use it when you write a client by hand or check what a route does; the [server guide](/docs/guides/rest-server) shows the same routes in a worked session. It is built from the route table in `barrel_server_api.erl` (barrel_server 1.14.0, plus the design routes of 1.17.0), and the example answers were captured from a running server.
 
 <Callout label="Check the details" kind="limit">
 <p>The OpenAPI file at [/openapi.yaml](/openapi.yaml) lists every route this page lists, and a barrel test fails when the two differ. Some request and response details still differ from the server, so check this page before you generate a client from it.</p>
@@ -205,6 +205,27 @@ See the [contexts guide](/docs/guides/contexts) for the bodies.
 | `POST /worksets/:ws/_import` | server only |
 
 There is no route to update a context card.
+
+## Designs and views
+
+These routes serve [maintained views](/docs/guides/design-views). They need a server built with barrel_design (`rebar3 as design_server release -n barrel_server`, OTP 29); any other build, the official image included, answers 501 `designs_unavailable`. `admin` means a server credential, or a capability token with `admin` when `:db` is its space.
+
+| Route | Auth |
+|---|---|
+| `GET /db/:db/_design` | read |
+| `GET /db/:db/_design/_published` | read |
+| `GET /db/:db/_design/:name` | read |
+| `PUT /db/:db/_design/:name` (`{"design", "modules", "publish"}`) | admin; a design with Wasm needs a server credential unless `designs => #{wasm_installers => db_admins}` |
+| `DELETE /db/:db/_design/:name` (`?withdraw=true`) | admin |
+| `GET /db/:db/_design/:name/_view/:view` | read |
+| `POST /db/:db/_design/:name/_view/:view/_refresh` | read |
+| `GET /db/:db/_design/:name/_view/:view/_status` | read |
+| `POST /db/:db/_design/:name/_view/:view/_rebuild` | admin |
+
+- A server without auth answers 403 `auth_required` on install, uninstall and rebuild, unless `designs => #{allow_unauthenticated_management => true}`.
+- An install body over `designs => #{max_install_body => Bytes}` (24 MiB) answers 413 before it is read.
+- A view read whose `wait_for` runs out, or a refresh that times out, answers 503 `timeout` with how far the view got. A continuation from another read or node answers 400 `invalid_continuation`, and an expired one 409 `stale_cursor`.
+- barrel_design's own records are protected on every write path: its catalog is never writable from outside, and its publication documents (ids starting with `barrel_design:`) need `admin`.
 
 ## MCP
 

@@ -55,6 +55,19 @@ An error the server does not map becomes a 500 with the Erlang term printed as t
 | 400 | `subscribe_requires_sse` | A `SUBSCRIBE` statement without `Accept: text/event-stream` or `?feed=sse`. |
 | in stream | `deadline` | The deadline passed after some rows were sent; the last NDJSON line is `{"error":"deadline"}`. |
 
+## Designs and views
+
+| Status | error | Meaning and fix |
+|---|---|---|
+| 501 | `designs_unavailable` | The server was built without barrel_design, as the official image is. Build a `design_server` release. |
+| 403 | `auth_required` | Install, uninstall or rebuild on a server without auth. Configure auth, or set `designs => #{allow_unauthenticated_management => true}`. |
+| 403 | `reserved_for_design_service` | A write to barrel_design's own records. Only barrel_design writes them. |
+| 413 | `too_large` | An install body over `designs => #{max_install_body}` (24 MiB), or a module or manifest over its limit. |
+| 503 | `timeout` + `reached` | A `wait_for` or a read deadline ran out. Keep any `rows`, and continue with the `continuation` when there is one. |
+| 503 | `building` | The view's first build has not completed. Retry, or wait with `wait_for`. |
+| 409 | `stale_cursor` | The continuation's snapshot is gone (unused 30 seconds, evicted, or its design withdrawn). Start the read again. |
+| 400 | `invalid_continuation` | The continuation belongs to another read, node or database instance. |
+
 ## Search
 
 These are configuration problems, but they answer 500.
@@ -148,6 +161,8 @@ A request without a token on a locked server is HTTP 401. Tool errors come back 
 | `{error, {invalid_provenance, _}}` | Provenance fields too long. |
 | `{error, {invalid_condition, C}}` | A bad `find` condition. |
 | `{error, db_restarted}` | An attachment stream or upload outlived a database restart. Open it again; the upload published nothing. |
+| `{error, paths_registry_unavailable}` | Opening a database could not confirm its directory claim within 2 seconds. Retry the open. |
+| `{error, {reserved_path, _}}` | The database's directory is reserved for an application (`reserved_paths` or `reserve_path/1`). Use another name or `data_dir`. |
 | `{error, upload_expired}` | An upload left open longer than `att_upload_timeout` (3600 s). |
 | `{error, {read_only_upgrade_needed, _}}` | Stores that need an upgrade, opened read only. Open once writable. |
 

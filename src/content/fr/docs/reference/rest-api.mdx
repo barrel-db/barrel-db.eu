@@ -1,12 +1,12 @@
 ---
 translation_of: src/content/docs/reference/rest-api.mdx
-source_hash: "dfcab1e543021e0d"
+source_hash: "a0a94b45c31e3244"
 title: API REST
 description: Chaque route HTTP de barrel_server avec sa méthode, son chemin, sa classe d’authentification, sa requête, sa réponse et ses erreurs, vérifiées contre la table des routes et un serveur en marche.
 ---
 import Callout from '../../../../components/Callout.astro';
 
-Voici la liste de toutes les routes que sert barrel_server, avec qui peut les appeler, quoi envoyer et ce qui revient. Utilisez-la quand vous écrivez un client à la main ou vérifiez ce que fait une route ; le [guide du serveur](/fr/docs/guides/rest-server) montre les mêmes routes dans une session complète. Elle est construite à partir de la table des routes de `barrel_server_api.erl` (barrel_server 1.14.0), et les réponses d’exemple ont été capturées sur un serveur en marche.
+Voici la liste de toutes les routes que sert barrel_server, avec qui peut les appeler, quoi envoyer et ce qui revient. Utilisez-la quand vous écrivez un client à la main ou vérifiez ce que fait une route ; le [guide du serveur](/fr/docs/guides/rest-server) montre les mêmes routes dans une session complète. Elle est construite à partir de la table des routes de `barrel_server_api.erl` (barrel_server 1.14.0, plus les routes de design de la 1.17.0), et les réponses d’exemple ont été capturées sur un serveur en marche.
 
 <Callout label="Vérifiez les détails" kind="limit">
 <p>Le fichier OpenAPI [/openapi.yaml](/openapi.yaml) liste toutes les routes de cette page, et un test de barrel échoue quand les deux diffèrent. Certains détails de requêtes et de réponses diffèrent encore du serveur : vérifiez cette page avant de générer un client à partir de lui.</p>
@@ -207,6 +207,27 @@ Voir le [guide des contextes](/fr/docs/guides/contexts) pour les corps.
 | `POST /worksets/:ws/_import` | server only |
 
 Il n’y a pas de route pour mettre à jour une fiche de contexte.
+
+## Designs et vues
+
+Ces routes servent les [vues maintenues](/fr/docs/guides/design-views). Elles demandent un serveur construit avec barrel_design (`rebar3 as design_server release -n barrel_server`, OTP 29) ; toute autre compilation, image officielle comprise, répond 501 `designs_unavailable`. `admin` désigne un identifiant serveur, ou un jeton de capacité avec `admin` quand `:db` est son espace.
+
+| Route | Auth |
+|---|---|
+| `GET /db/:db/_design` | read |
+| `GET /db/:db/_design/_published` | read |
+| `GET /db/:db/_design/:name` | read |
+| `PUT /db/:db/_design/:name` (`{"design", "modules", "publish"}`) | admin ; un design avec du Wasm demande un identifiant serveur, sauf avec `designs => #{wasm_installers => db_admins}` |
+| `DELETE /db/:db/_design/:name` (`?withdraw=true`) | admin |
+| `GET /db/:db/_design/:name/_view/:view` | read |
+| `POST /db/:db/_design/:name/_view/:view/_refresh` | read |
+| `GET /db/:db/_design/:name/_view/:view/_status` | read |
+| `POST /db/:db/_design/:name/_view/:view/_rebuild` | admin |
+
+- Un serveur sans authentification répond 403 `auth_required` à l’installation, à la désinstallation et à la reconstruction, sauf avec `designs => #{allow_unauthenticated_management => true}`.
+- Un corps d’installation au-delà de `designs => #{max_install_body => Bytes}` (24 Mio) répond 413 avant d’être lu.
+- Une lecture de vue dont le `wait_for` expire, ou un rafraîchissement qui dépasse son délai, répond 503 `timeout` avec l’avancement atteint par la vue. Une continuation venant d’une autre lecture ou d’un autre nœud répond 400 `invalid_continuation`, et une continuation expirée 409 `stale_cursor`.
+- Les enregistrements propres à barrel_design sont protégés sur tous les chemins d’écriture : son catalogue n’est jamais accessible en écriture depuis l’extérieur, et ses documents de publication (ids qui commencent par `barrel_design:`) demandent `admin`.
 
 ## MCP
 

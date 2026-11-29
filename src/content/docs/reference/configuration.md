@@ -108,6 +108,7 @@ Set these in `sys.config`. Paths are relative to the working directory of the no
 | `mcp` | `#{}` | `#{enabled => true, allowed_origins, allow_missing_origin, resources => full \| live_only, live}`. See the [MCP guide](/docs/guides/mcp). |
 | `max_body` | 1 GiB | Largest request body |
 | `sig_replay_sweep_ms` | `60000` | How often seen signature nonces are swept |
+| `designs` | `#{}` | Design routes: `wasm_installers => db_admins` lets database admins install Wasm, `allow_unauthenticated_management => true` opens management on a server without auth, `max_install_body` (24 MiB). See [Maintained views](/docs/guides/design-views#over-http). |
 
 ```erlang
 [{barrel_server, [
@@ -136,8 +137,35 @@ The server also sets barrel_docdb's `task_db_opener`, so replication tasks resto
 | `logging` | `[]` | `[{exporter, none \| console \| file \| otlp \| {Mod, Map}}, {file_path, ...}, {file_format, text \| json}, ...]` |
 | `sync_auth`, `sync_signing`, `sync_ssl` | `#{}` | Credentials for HTTP replication, keyed by origin or database URL |
 | `task_db_opener` | none | `{Mod, Fun}` that opens a database for a restored task |
+| `reserved_paths` | `[]` | Directories no database may be created, opened, restored or branched into, held from startup |
 
 See [Monitoring](/docs/operate/monitoring) for the exporters.
+
+### barrel_design
+
+[Maintained views](/docs/guides/design-views) need Erlang/OTP 29. Every key is optional.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `data_dir` | `"data/barrel_design"` | View stores, one directory per database. Not inside barrel_docdb's `data_dir`; list it in `reserved_paths` too |
+| `node_jobs` | half the schedulers | Guest jobs running at once on the node |
+| `db_jobs` | `2` | Guest jobs running at once for one database |
+| `page_limit` | erlang_wasm's own | Node-wide budget of Wasm memory pages for guests |
+| `batch_size` | `64` | Changes an indexer maps per batch |
+| `cursor_ttl_ms` | `30000` | How long an unused paged read keeps its snapshot |
+| `max_cursors` | `256` | Paged reads kept per database, oldest released first |
+| `max_preview_docs` | `1000` | Documents one preview takes |
+| `discover_ms` | `1000` | How often open databases are checked for designs |
+| `detach_ms` | `30000` | How long a database with nothing to follow keeps its design process |
+| `publisher`, `published` | none | Signing key and trust list for [publication](/docs/guides/design-views#publish-a-design-to-other-nodes) |
+
+The guide lists the other timing settings.
+
+```erlang
+[{barrel_docdb, [{data_dir, "data/docdb"},
+                 {reserved_paths, ["data/design"]}]},
+ {barrel_design, [{data_dir, "data/design"}]}].
+```
 
 ### barrel
 

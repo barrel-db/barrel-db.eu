@@ -23,6 +23,7 @@ import { lite } from './fr/components/lite';
 import { crypto } from './fr/components/crypto';
 import { attS3 } from './fr/components/att-s3';
 import { faiss } from './fr/components/faiss';
+import { design } from './fr/components/design';
 
 export const siteFor = (lang: Lang) => (lang === 'fr' ? siteFr : siteEn);
 export const navFor = (lang: Lang) => (lang === 'fr' ? navFr : navEn);
@@ -30,7 +31,7 @@ export const useCasesFor = (lang: Lang) => (lang === 'fr' ? useCasesFr : useCase
 export const examplesFor = (lang: Lang) => (lang === 'fr' ? examplesFr : examplesEn);
 
 const contentFr: Record<string, ComponentContent> = Object.fromEntries(
-  [barrel, docdb, vectordb, ngram, embed, rerank, spaces, server, lite, crypto, attS3, faiss]
+  [barrel, docdb, vectordb, ngram, embed, rerank, spaces, server, lite, crypto, attS3, faiss, design]
     .map((c) => [c.slug, c]),
 );
 

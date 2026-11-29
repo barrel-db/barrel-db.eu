@@ -41,7 +41,7 @@ runs inside it, the [embedded](/docs/concepts/glossary#embedded) mode.
 Every library is on Hex, the package registry for Erlang and Elixir. Add `barrel` to `rebar.config`:
 
 ```erlang
-{deps, [{barrel, "~> 1.15"}]}.
+{deps, [{barrel, "~> 1.16"}]}.
 ```
 
 Add it to your application's `applications` list in `src/*.app.src`, so
@@ -52,7 +52,7 @@ rebar3 compile
 ```
 
 Add a library on its own when you need only that part, for example
-`{barrel_docdb, "~> 3.3"}` for documents and replication without vectors,
+`{barrel_docdb, "~> 3.4"}` for documents and replication without vectors,
 or `{barrel_ngram, "~> 0.11"}` for substring search.
 
 Set where data goes, in `config/sys.config`. `data_dir` is the directory
@@ -73,12 +73,14 @@ attachment backends:
 
 ```shell
 docker run -p 8080:8080 -v barrel-data:/data \
-  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.11.9
+  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.11.14
 ```
 
-Pin a release tag such as `2026.11.9` in production; `latest` follows the
+Pin a release tag such as `2026.11.14` in production; `latest` follows the
 newest release. [Run barrel in Docker](/docs/guides/docker) lists the
-settings and how to mount your own configuration.
+settings and how to mount your own configuration. The image does not
+include [barrel_design](/product/design): for maintained views, build the
+server yourself (below).
 
 ## Run the server from a release tarball
 
@@ -86,12 +88,12 @@ Each Barrel release also attaches a `barrel_server` tarball for Linux x64,
 Linux arm64 and macOS arm64. It carries its own Erlang runtime:
 
 ```shell
-mkdir barrel && tar xzf barrel_server-2026.11.9-linux-x64.tar.gz -C barrel
+mkdir barrel && tar xzf barrel_server-2026.11.14-linux-x64.tar.gz -C barrel
 barrel/bin/barrel_server foreground
 ```
 
 Download it from the release page, or with
-`gh release download v2026.11.9 --repo barrel-db/barrel`. See
+`gh release download v2026.11.14 --repo barrel-db/barrel`. See
 [Releases](/docs/guides/releases).
 
 ## Build the server from the umbrella
@@ -113,6 +115,13 @@ machine and start:
 
 ```shell
 rebar3 as server,prod release -n barrel_server
+```
+
+For [maintained views](/docs/guides/design-views), build it with
+barrel_design instead, on Erlang/OTP 29:
+
+```shell
+rebar3 as design_server release -n barrel_server
 ```
 
 [Quickstart: server](/docs/start/quickstart-server) starts it.

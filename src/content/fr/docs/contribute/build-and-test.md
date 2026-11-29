@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/contribute/build-and-test.md
-source_hash: "0cec6cd2e8df08a0"
+source_hash: "8249ee315fd21c47"
 title: Compiler et tester
 description: Compiler l’umbrella Barrel avec rebar3 et ses profils, lancer les suites eunit et Common Test, les scripts de bout en bout et la vérification des paquets, comme le fait la CI.
 ---
@@ -9,7 +9,7 @@ Cette page montre comment compiler l’umbrella barrel et lancer ses tests comme
 
 ## Prérequis
 
-- Erlang/OTP 26 ou plus récent. La CI tourne sous OTP 28 (OTP 29 pour barrel_embed seul).
+- Erlang/OTP 26 ou plus récent. La CI tourne sous OTP 28, et sous OTP 29 pour barrel_embed et barrel_design, qui en a besoin.
 - rebar3, CMake, un compilateur C et C++, et les bibliothèques de compression liées par RocksDB : sur Debian, `cmake build-essential libssl-dev zlib1g-dev libsnappy-dev liblz4-dev libzstd-dev`.
 - Python 3 avec `venv`, pour les tests d’embedding et de reclassement qui démarrent un modèle.
 - Docker avec le plugin Compose, uniquement pour les scripts de bout en bout.
@@ -30,6 +30,8 @@ La compilation par défaut contient barrel_crypto, barrel_docdb, barrel_ngram, b
 | `s3` | barrel_att_s3 | `rebar3 as s3 compile` |
 | `faiss` | barrel_faiss (demande la bibliothèque FAISS, OpenMP, BLAS) | `rebar3 as faiss compile` |
 | `s3_server` | barrel_server et barrel_att_s3 ensemble | `rebar3 as s3_server compile` |
+| `design` | barrel_design (OTP 29) | `rebar3 as design compile` |
+| `design_server` | barrel_server avec barrel_design (OTP 29) | `rebar3 as design_server release -n barrel_server` |
 | `prod` | une release qui inclut ERTS | `rebar3 as server,prod release -n barrel_server` |
 | `test` | meck, pour les suites | `rebar3 as test ...` |
 
@@ -65,6 +67,14 @@ Les suites du serveur (REST, sync, auth, spaces, MCP, timeline, chiffrement) tou
 ```shell
 rebar3 as server compile
 rebar3 as server ct
+```
+
+barrel_design tourne sous son propre profil, sur OTP 29, et les routes de design du serveur sous `design_server` :
+
+```shell
+rebar3 as design eunit --app barrel_design
+rebar3 as design ct --dir apps/barrel_design/test
+rebar3 as design_server ct --dir apps/barrel_server/test --suite barrel_server_design_SUITE
 ```
 
 Les backends facultatifs :

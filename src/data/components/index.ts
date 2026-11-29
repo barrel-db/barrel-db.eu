@@ -11,9 +11,10 @@ import { lite } from './lite';
 import { crypto } from './crypto';
 import { attS3 } from './att-s3';
 import { faiss } from './faiss';
+import { design } from './design';
 
 export const componentContent: Record<string, ComponentContent> = Object.fromEntries(
-  [barrel, docdb, vectordb, ngram, embed, rerank, spaces, server, lite, crypto, attS3, faiss]
+  [barrel, docdb, vectordb, ngram, embed, rerank, spaces, server, lite, crypto, attS3, faiss, design]
     .map((c) => [c.slug, c]),
 );
 

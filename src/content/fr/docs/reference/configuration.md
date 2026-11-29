@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/reference/configuration.md
-source_hash: "2e2a7e72e1bead58"
+source_hash: "ca8b11036c92f7f5"
 title: Configuration
 description: Les options que vous passez à l’ouverture d’une base, et les clés d’environnement de chaque application Barrel avec leurs valeurs par défaut.
 ---
@@ -110,6 +110,7 @@ Définissez ces clés dans `sys.config`. Les chemins sont relatifs au répertoir
 | `mcp` | `#{}` | `#{enabled => true, allowed_origins, allow_missing_origin, resources => full \| live_only, live}`. Voir le [guide MCP](/fr/docs/guides/mcp). |
 | `max_body` | 1 Gio | Plus grand corps de requête |
 | `sig_replay_sweep_ms` | `60000` | Fréquence de purge des nonces de signature déjà vus |
+| `designs` | `#{}` | Routes de design : `wasm_installers => db_admins` permet aux administrateurs d’une base d’installer du Wasm, `allow_unauthenticated_management => true` ouvre la gestion sur un serveur sans authentification, `max_install_body` (24 Mio). Voir [Vues maintenues](/fr/docs/guides/design-views#sur-http). |
 
 ```erlang
 [{barrel_server, [
@@ -138,8 +139,35 @@ Le serveur définit aussi le `task_db_opener` de barrel_docdb, pour que les tâc
 | `logging` | `[]` | `[{exporter, none \| console \| file \| otlp \| {Mod, Map}}, {file_path, ...}, {file_format, text \| json}, ...]` |
 | `sync_auth`, `sync_signing`, `sync_ssl` | `#{}` | Identifiants pour la réplication HTTP, par origine ou par URL de base |
 | `task_db_opener` | aucun | `{Mod, Fun}` qui ouvre une base pour une tâche restaurée |
+| `reserved_paths` | `[]` | Répertoires où aucune base ne peut être créée, ouverte, restaurée ni servir de destination à une branche, réservés dès le démarrage |
 
 Voir [Supervision](/fr/docs/operate/monitoring) pour les exporters.
+
+### barrel_design
+
+Les [vues maintenues](/fr/docs/guides/design-views) demandent Erlang/OTP 29. Toutes les clés sont facultatives.
+
+| Clé | Défaut | Signification |
+|---|---|---|
+| `data_dir` | `"data/barrel_design"` | Magasins des vues, un répertoire par base. Pas dans le `data_dir` de barrel_docdb ; listez-le aussi dans `reserved_paths` |
+| `node_jobs` | la moitié des schedulers | Tâches d’invité qui tournent en même temps sur le nœud |
+| `db_jobs` | `2` | Tâches d’invité qui tournent en même temps pour une base |
+| `page_limit` | celui d’erlang_wasm | Budget de pages mémoire Wasm pour les invités, sur tout le nœud |
+| `batch_size` | `64` | Changements qu’un indexeur mappe par lot |
+| `cursor_ttl_ms` | `30000` | Durée pendant laquelle une lecture paginée inutilisée garde son snapshot |
+| `max_cursors` | `256` | Lectures paginées gardées par base, les plus anciennes libérées d’abord |
+| `max_preview_docs` | `1000` | Documents que prend un aperçu |
+| `discover_ms` | `1000` | Fréquence à laquelle les bases ouvertes sont examinées pour y trouver des designs |
+| `detach_ms` | `30000` | Durée pendant laquelle une base sans rien à suivre garde son processus de design |
+| `publisher`, `published` | aucun | Clé de signature et liste de confiance pour la [publication](/fr/docs/guides/design-views#publier-un-design-pour-les-autres-nœuds) |
+
+Le guide liste les autres réglages de temps.
+
+```erlang
+[{barrel_docdb, [{data_dir, "data/docdb"},
+                 {reserved_paths, ["data/design"]}]},
+ {barrel_design, [{data_dir, "data/design"}]}].
+```
 
 ### barrel
 

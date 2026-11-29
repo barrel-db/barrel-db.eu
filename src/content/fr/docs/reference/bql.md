@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/reference/bql.md
-source_hash: "a53be665d667f49b"
+source_hash: "ee2b6b5cd1e7051f"
 title: Référence BQL
 description: La grammaire BQL que Barrel implémente, les fonctions de table de recherche, les paramètres, SUBSCRIBE, et les instructions que le compilateur refuse.
 ---
@@ -28,7 +28,7 @@ SELECT select_list FROM source [ [AS] alias ]
 ```
 
 - `select_list` vaut `*`, ou des chemins avec un `AS name` facultatif, séparés par des virgules. L’id est toujours renvoyé.
-- `source` est un nom de collection, ou une fonction de table de recherche. Le nom de collection n’est qu’un alias : la base vient de l’appel.
+- `source` est un nom de collection, une fonction de table de recherche, ou une [source enregistrée](#sources-enregistrées). Le nom de collection n’est qu’un alias : la base vient de l’appel.
 - `ORDER BY` prend une seule clé.
 
 ```sql
@@ -104,6 +104,23 @@ ORDER BY h._score DESC
 - La fonction récupère plus de résultats que demandé (3 fois `k` par défaut, 1000 au plus ; l’option `overfetch` de `barrel:query/3` le change), joint chaque résultat à son document, applique `WHERE`, et renvoie jusqu’à `k` lignes. Un filtre sélectif peut en renvoyer moins.
 - `_score` et `_distance` peuvent être sélectionnés ou triés, jamais filtrés dans `WHERE`.
 
+## Sources enregistrées
+
+Une application peut servir ses propres lignes comme source de `FROM`, par son nom, avec un alias. barrel_design enregistre ses vues sous le nom `view` :
+
+```sql
+SELECT v.id, v.key, v.value
+FROM view('receivables', 'open_by_customer') AS v
+WHERE v.key[0] = 'Ada' ORDER BY v.key
+```
+
+- Les arguments sont des littéraux ou des paramètres ; la source les vérifie. Elle peut se servir des conditions du `WHERE` pour lire moins, et BQL les applique de nouveau à chaque ligne.
+- Une requête est diffusée en flux quand elle n’a pas d’`ORDER BY`, ou trie selon ce que la source produit déjà, et n’a ni `LIMIT`, ni `OFFSET`, ni `UNNEST`. Toute autre requête est matérialisée : BQL garde au plus `max_rows` lignes en mémoire (100 000 par défaut).
+- Une seule échéance couvre l’appel : `deadline`, `timeout_ms`, ou la valeur par défaut de la source. Une requête en flux coupée par elle renvoie les lignes qu’elle a lues et, quand elle peut reprendre, une `continuation`.
+- `SUBSCRIBE` ne fonctionne pas sur une source enregistrée, et une [requête de contexte](/fr/docs/guides/contexts) fédérée la refuse.
+
+Voir [Interroger avec BQL](/fr/docs/guides/query-bql#sources-enregistrées) pour écrire une source, et [Vues maintenues](/fr/docs/guides/design-views#interroger-une-vue-depuis-bql) pour la source `view`.
+
 ## Requêtes en direct
 
 Ajoutez `SUBSCRIBE` pour recevoir les lignes qui correspondent, puis un message pour chaque ligne ajoutée, modifiée ou sortante.
@@ -122,7 +139,7 @@ Les requêtes sans `ORDER BY`, `UNNEST` ni `LIMIT` sont diffusées en flux : pa
 
 ## Instructions refusées
 
-Celles-ci ne figurent pas du tout dans la grammaire, ce sont donc des erreurs de syntaxe : les agrégats comme `COUNT(*)`, `GROUP BY`, les jointures, `DISTINCT`, les sous-requêtes et les fonctions dans la liste de sélection.
+Celles-ci ne figurent pas du tout dans la grammaire, ce sont donc des erreurs de syntaxe : les agrégats comme `COUNT(*)`, `GROUP BY`, les jointures, `DISTINCT`, les sous-requêtes et les fonctions dans la liste de sélection. Pour des totaux par catégorie, lisez une [vue maintenue](/fr/docs/guides/design-views).
 
 Le compilateur refuse celles-ci avec `{error, {invalid_query, {Line, Col}, Code}}` :
 
