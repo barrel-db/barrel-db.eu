@@ -11,7 +11,7 @@ Barrel is one database made of independent Apache 2.0 libraries in one umbrella 
 |---|---|---|---|
 | `barrel` | 1.16.0 | The database: documents, attachments and vectors under one id, BQL, record mode, timeline, contexts | [/docs/lib/barrel/](/docs/lib/barrel/) |
 | `barrel_docdb` | 3.4.0 | Documents, versions, queries, attachments, replication | [/docs/lib/docdb/](/docs/lib/docdb/) |
-| `barrel_vectordb` | 2.6.0 | Vector index (HNSW, DiskANN, FAISS), BM25, hybrid search | [/docs/lib/vectordb/](/docs/lib/vectordb/) |
+| `barrel_vectordb` | 2.7.0 | Vector index (HNSW, DiskANN, FAISS), BM25, hybrid search | [/docs/lib/vectordb/](/docs/lib/vectordb/) |
 | `barrel_design` | 0.1.0 | Views that follow every write, with totals by category; native or Wasm maps | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_design) |
 | `barrel_ngram` | 0.11.5 | Exact substring and regex search over a docdb database | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_ngram) |
 | `barrel_embed` | 2.6.1 | Embedding providers, local or cloud | [/docs/lib/embed/](/docs/lib/embed/) |

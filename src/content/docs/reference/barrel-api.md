@@ -74,7 +74,7 @@ On a database opened with `vectordb => none`, these return `{error, no_vector_st
 | `search_bm25/3` | Keyword search; returns `{ok, [{Id, Score}]}`. Needs a BM25 backend. |
 | `search_hybrid/3` | Keyword and vector, fused (RRF by default). Needs both. |
 
-Options: `k` (5 for `search` and `search_vector`, 10 for BM25 and hybrid), `filter` (a fun on the metadata, applied after retrieval), `include_text`, `include_metadata`; for hybrid also `bm25_weight`, `vector_weight`, `fusion` (`rrf` or `linear`) and `rrf_k`.
+Options: `k` (5 for `search` and `search_vector`, 10 for BM25 and hybrid), `filter` (a fun on the metadata, applied before the result limit, so a search returns up to `k` matching documents; a document without metadata reaches it as `#{}`, and a filter that fails answers `{error, invalid_filter}`), `include_text`, `include_metadata`; for hybrid also `bm25_weight`, `vector_weight`, `fusion` (`rrf` or `linear`) and `rrf_k`.
 
 ## Embedding
 
