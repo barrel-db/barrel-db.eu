@@ -27,6 +27,7 @@ export const docsNav: NavSection[] = [
     { label: 'Record mode', slug: 'guides/record-mode' },
     { label: 'Query with BQL', slug: 'guides/query-bql' },
     { label: 'Maintained views', slug: 'guides/design-views' },
+    { label: 'Write a Wasm map in Rust', slug: 'guides/wasm-map-rust' },
     { label: 'Attachments', slug: 'store/attachments' },
   ] },
   { title: 'Search', items: [

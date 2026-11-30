@@ -1,4 +1,4 @@
-// translation_of: src/data/docs-nav.ts source_hash: 73fcd844b13bf964
+// translation_of: src/data/docs-nav.ts source_hash: a29d355f8cba6803
 // French labels for the docs sidebar. Slugs and order come from the English file.
 import { docsNav as enNav, type NavItem, type NavSection } from '../docs-nav';
 
@@ -25,6 +25,7 @@ const labels: Record<string, string> = {
   'guides/record-mode': 'Mode enregistrement',
   'guides/query-bql': 'Interroger avec BQL',
   'guides/design-views': 'Vues maintenues',
+  'guides/wasm-map-rust': 'Écrire un map Wasm en Rust',
   'store/attachments': 'Pièces jointes',
   'search/hybrid': 'Vectorielle, mots-clés et hybride',
   'search/substring-regex': 'Sous-chaîne et expression régulière',
