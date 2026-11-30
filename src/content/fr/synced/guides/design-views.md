@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/synced/guides/design-views.md
-source_hash: "cee0d015c50fe27d"
+source_hash: "bf508584e5f06674"
 title: "Vues maintenues avec barrel_design"
 description: "Une équipe de facturation peut se servir des vues Barrel pour voir quelles factures sont ouvertes et combien chaque client doit. Barrel met la liste à jour en arrière-plan à mesure que les factures et les paiements changent. L’application peut réutiliser la liste chaque fois que quelqu’un ouvre un tableau de bord."
 source: "docs/guides/design-views.md"
@@ -14,7 +14,11 @@ Pour les développeurs, `barrel_design` tient à jour des listes et des totaux s
 
 ## Votre première vue
 
-Cet exemple n’a besoin de rien d’autre que le dépôt Barrel : ni chaîne d’outils Wasm, ni clé de signature, ni serveur HTTP. Compilez une fois depuis la racine du dépôt, sur Erlang/OTP 29, puis lancez un shell dans un répertoire vide :
+Ce parcours exécute une vraie fonction WebAssembly sur les factures d’Ada : un map de facturation écrit en Rust, compilé et inclus dans le dépôt Barrel. Il vous faut Erlang/OTP 29 et le dépôt. Rebar récupère erlang_wasm, le runtime Wasm, quand il compile barrel_design : vous n’avez donc besoin ni de chaîne d’outils Rust ou Zig, ni de clé de signature, ni de serveur HTTP.
+
+### Démarrer Barrel avec la prise en charge de Wasm
+
+Compilez une fois depuis la racine du dépôt, puis lancez un shell dans un répertoire vide. Les bases de données et le magasin des vues sont écrits sous `data/` dans ce répertoire :
 
 ```sh
 # depuis la racine du dépôt
@@ -24,33 +28,58 @@ cd "$(mktemp -d)"
 ERL_LIBS=$BARREL/_build/design/lib erl
 ```
 
-Les bases de données et le magasin des vues sont écrits sous `data/` dans ce répertoire. Dans le shell, démarrez barrel_design, créez une base et écrivez deux factures ouvertes pour Ada :
-
 ```erlang
 {ok, _} = application:ensure_all_started(barrel_design).
-Db = <<"billing">>.
-{ok, _} = barrel_docdb:create_db(Db).
+```
+
+Démarrer barrel_design démarre aussi barrel_docdb et le runtime Wasm. Pour ajouter plutôt barrel_design à votre propre application, voir [L’ajouter à votre application](#lajouter-à-votre-application).
+
+### Exécuter la fonction de facturation sur une facture
+
+Le map de facturation lit trois champs d’une facture : le client, la date d’échéance et les montants des lignes de facture. Il émet une ligne, avec pour clé le client et la date d’échéance, et pour valeur la somme des lignes de facture. Chargez le module compilé, décrivez la vue qu’il sert, et prévisualisez-la sur la première facture d’Ada, dont les lignes de facture font 1 250, 750 et -200 centimes :
+
+```erlang
+{ok, Wasm} = file:read_file(os:getenv("BARREL") ++
+    "/apps/barrel_design/test/guests/rust_open_by_customer.wasm").
+Fields = [{[<<"customer">>], text}, {[<<"due_on">>], text},
+          {[<<"line_cents">>], {array, i64}}].
+Open = #{select => <<"SELECT * FROM db WHERE type = 'invoice' AND status = 'open'">>,
+         map => #{fields => Fields},
+         key => [#{type => text, category => true}, #{type => text}],
+         value => #{type => i64}, reduce => '_sum'}.
 Invoice = fun(Id, Due, Lines) ->
     #{<<"id">> => Id, <<"type">> => <<"invoice">>, <<"customer">> => <<"Ada">>,
       <<"status">> => <<"open">>, <<"due_on">> => Due, <<"line_cents">> => Lines}
 end.
-{ok, _} = barrel_docdb:put_doc(Db, Invoice(<<"inv-102">>, <<"2026-12-01">>, [1250, 750, -200])).
-{ok, _} = barrel_docdb:put_doc(Db, Invoice(<<"inv-101">>, <<"2026-12-15">>, [1000, -250])).
+barrel_design:preview({wasm, Wasm}, Open,
+    [Invoice(<<"inv-102">>, <<"2026-12-01">>, [1250, 750, -200])]).
 ```
 
-Installez une vue des factures ouvertes, avec pour clé le client et la date d’échéance, et pour valeur la somme de leurs lignes de facture. Elle lit des chemins du document, elle n’a donc besoin d’aucun module :
+```
+{ok,[#{id => <<"inv-102">>,selected => true,
+       rows => [#{value => 1800,key => [<<"Ada">>,<<"2026-12-01">>]}]}]}
+```
+
+`preview` exécute la vue sans rien installer. La facture donne une ligne : la clé `["Ada", "2026-12-01"]` et la valeur 1 800, son solde. Le map lit les champs par position, dans l’ordre où `Fields` les liste. Pour changer ce qu’il fait, suivez [Écrire votre premier map Wasm en Rust](/fr/docs/guides/wasm-map-rust).
+
+### L’installer et lire la vue
+
+Créez la base, écrivez les deux factures d’Ada et installez la même fonction comme vue. Le design nomme le module par son digest, le SHA-256 de ses octets, et `install/3` reçoit les octets une seule fois :
 
 ```erlang
+Db = <<"billing">>.
+{ok, _} = barrel_docdb:create_db(Db).
+{ok, _} = barrel_docdb:put_doc(Db, Invoice(<<"inv-102">>, <<"2026-12-01">>, [1250, 750, -200])).
+{ok, _} = barrel_docdb:put_doc(Db, Invoice(<<"inv-101">>, <<"2026-12-15">>, [1000, -250])).
+Digest = crypto:hash(sha256, Wasm).
 Design = #{name => <<"receivables">>, version => 1,
-           views => #{<<"open_by_customer">> => #{
-               select => <<"SELECT * FROM db WHERE type = 'invoice' AND status = 'open'">>,
-               key => [#{path => [<<"customer">>], type => text, category => true},
-                       #{path => [<<"due_on">>], type => text}],
-               value => #{sum => [<<"line_cents">>]},
-               reduce => '_sum'}}}.
-{ok, #{outcome := installed}} = barrel_design:install(Db, Design, #{}).
+           views => #{<<"open_by_customer">> =>
+                          Open#{map => #{module => Digest, fields => Fields}}}}.
+{ok, #{outcome := installed}} = barrel_design:install(Db, Design, #{Digest => Wasm}).
 View = {<<"receivables">>, <<"open_by_customer">>}.
 ```
+
+`select` ne garde que les factures ouvertes. La première partie de `key` les regroupe par client, et la seconde range les factures de chaque client dans l’ordre des dates d’échéance. La valeur du map additionne les lignes d’une facture. `_sum` additionne ces montants de facture quand vous demandez le solde du client.
 
 La vue se construit en arrière-plan. Prenez la dernière écriture de la base et laissez la lecture attendre que la vue l’inclue. Vous obtenez les factures d’Ada dans l’ordre des dates d’échéance :
 
@@ -61,14 +90,12 @@ barrel_design:query(Db, View, #{key_prefix => [<<"Ada">>], reduce => false,
 ```
 
 ```
-{ok,[#{id => <<"inv-102">>,value => 1800,
-       key => [<<"Ada">>,<<"2026-12-01">>]},
-     #{id => <<"inv-101">>,value => 750,
-       key => [<<"Ada">>,<<"2026-12-15">>]}],
+{ok,[#{id => <<"inv-102">>,value => 1800,key => [<<"Ada">>,<<"2026-12-01">>]},
+     #{id => <<"inv-101">>,value => 750,key => [<<"Ada">>,<<"2026-12-15">>]}],
     #{status => complete, checkpoint => #{...}, generation => 1}}
 ```
 
-Et son total :
+Et son solde :
 
 ```erlang
 barrel_design:query(Db, View, #{key_prefix => [<<"Ada">>], group_level => 1}).
@@ -79,7 +106,7 @@ barrel_design:query(Db, View, #{key_prefix => [<<"Ada">>], group_level => 1}).
     #{status => complete, checkpoint => #{...}, generation => 1}}
 ```
 
-Marquez comme payée la facture de 1 800 centimes, prenez la nouvelle dernière écriture, et relisez le total en attendant cette écriture :
+Marquez comme payée la facture de 1 800 centimes, prenez la nouvelle dernière écriture, et relisez le solde en attendant cette écriture :
 
 ```erlang
 {ok, Inv102} = barrel_docdb:get_doc(Db, <<"inv-102">>).
@@ -94,7 +121,24 @@ barrel_design:query(Db, View, #{key_prefix => [<<"Ada">>], group_level => 1,
     #{status => complete, checkpoint => #{...}, generation => 1}}
 ```
 
-Sans `freshness`, une lecture répond tout de suite à partir des lignes enregistrées jusque-là : juste après le paiement, elle peut donc encore afficher 2 550. Attendez l’écriture quand la réponse doit l’inclure, comme avant d’émettre un relevé. (Les sorties ci-dessus viennent d’une exécution de ces lignes de code ; les checkpoints sont élidés.)
+Ada doit maintenant 750 centimes. Pour un tableau de bord, vous pouvez afficher le dernier solde dont Barrel dispose : sans `freshness`, une lecture répond tout de suite à partir des lignes enregistrées jusque-là, et juste après le paiement elle peut donc encore afficher 2 550. Pour un relevé qui doit inclure ce paiement, utilisez `freshness => {wait_for, Paid}`. (Les sorties ci-dessus viennent d’une exécution de ces lignes de code ; les checkpoints sont élidés.)
+
+### Utiliser les champs et les sommes intégrés
+
+Les mêmes lignes n’ont besoin d’aucun module. Une vue peut prendre sa clé dans des chemins du document et additionner une liste pour sa valeur, et Barrel calcule lui-même les lignes :
+
+```erlang
+PathsView = #{select => <<"SELECT * FROM db WHERE type = 'invoice' AND status = 'open'">>,
+              key => [#{path => [<<"customer">>], type => text, category => true},
+                      #{path => [<<"due_on">>], type => text}],
+              value => #{sum => [<<"line_cents">>]},
+              reduce => '_sum'}.
+{ok, #{outcome := installed}} = barrel_design:install(Db,
+    #{name => <<"receivables_paths">>, version => 1,
+      views => #{<<"open_by_customer">> => PathsView}}, #{}).
+```
+
+Lue avec les mêmes options, elle donne les mêmes lignes et les mêmes soldes que la fonction de facturation. Utilisez des chemins quand ils suffisent à décrire les lignes ; écrivez un map quand une ligne demande une logique qu’ils ne peuvent pas exprimer, comme un montant calculé à partir de plusieurs champs.
 
 ## Fonctionnement
 
@@ -421,7 +465,7 @@ zig build-exe open_by_customer.zig -target wasm32-freestanding -O ReleaseSmall \
   --initial-memory=65536 --max-memory=65536 -femit-bin=open_by_customer.wasm
 ```
 
-Pour Rust, la crate `barrel-v1` dans [`apps/barrel_design/guests/rust`](https://github.com/barrel-db/barrel/blob/main/apps/barrel_design/guests/rust/README.md) lit les champs, émet des lignes et écrit des reducers sans allouer. Sa chaîne d’outils est épinglée et ses builds ne dépendent pas de l’emplacement de l’arborescence : un module garde donc son digest d’un build à l’autre.
+Pour Rust, la crate `barrel-v1` dans [`apps/barrel_design/guests/rust`](https://github.com/barrel-db/barrel/blob/main/apps/barrel_design/guests/rust/README.md) lit les champs, émet des lignes et écrit des reducers sans allouer. Sa chaîne d’outils est épinglée et ses builds ne dépendent pas de l’emplacement de l’arborescence : un module garde donc son digest d’un build à l’autre. [Écrire votre premier map Wasm en Rust](/fr/docs/guides/wasm-map-rust) modifie et reconstruit pas à pas le map de facturation.
 
 ### Limites
 
