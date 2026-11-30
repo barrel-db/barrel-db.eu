@@ -1,4 +1,4 @@
-// translation_of: src/data/components/vectordb.ts source_hash: fc77117528429be5
+// translation_of: src/data/components/vectordb.ts source_hash: a275dd3af1f61755
 // French text for the barrel_vectordb library page. Code, calls and outputs come from the English file.
 import { overlay } from '../../overlay';
 import { vectordb as en } from '../../components/vectordb';
@@ -37,7 +37,7 @@ export const vectordb = overlay(en, {
     ] },
     { title: 'Options de recherche', rows: [
       { def: '5 en vectoriel, 10 en BM25 et hybride', meaning: 'Nombre de résultats' },
-      { def: 'aucun', meaning: '`fun(Metadata) -> boolean()`, appliqué après la recherche' },
+      { def: 'aucun', meaning: '`fun(Metadata) -> boolean()`, appliqué avant la limite de résultats ; un document sans métadonnées lui arrive comme `#{}`' },
       { meaning: '`linear` utilise `bm25_weight` et `vector_weight` (0,5 chacun)' },
       { meaning: 'Effort de recherche' },
     ] },
@@ -63,10 +63,10 @@ export const vectordb = overlay(en, {
     ] },
   ],
   examples: [
-    { title: 'Une petite mémoire d’agent avec vos propres vecteurs', intro: 'D’après une exécution vérifiée. Aucun embedder n’est configuré, donc la recherche par texte le signale.', label: 'Shell Erlang', outputLabel: 'Sortie d’une exécution sur barrel_vectordb 2.5.1' },
+    { title: 'Une petite mémoire d’agent avec vos propres vecteurs', intro: 'D’après une exécution vérifiée. Aucun embedder n’est configuré, donc la recherche par texte le signale.', label: 'Shell Erlang', outputLabel: 'Sortie d’une exécution sur barrel_vectordb 2.7.0' },
   ],
   limits: [
-    'Le filtre sur les métadonnées s’applique après la recherche : un filtre très sélectif peut renvoyer moins de `k` résultats (une recherche avec `k => 2` en a renvoyé 1).',
+    'Quand peu de documents passent un filtre, la recherche parcourt les vecteurs stockés, dans un processus à part pour que le magasin continue de répondre ; sa durée croît avec la taille du magasin.',
     'BM25 est désactivé tant que `bm25_backend` n’est pas fixé. Un index BM25 en mémoire se reconstruit à partir du texte stocké à chaque ouverture.',
     'Il n’y a pas de mise à jour avec un vecteur explicite : `update/4` et `upsert/4` recalculent l’embedding du texte. Si le calcul échoue, l’ancienne entrée reste et l’appel renvoie l’erreur (avant la 2.5.3, l’entrée était perdue).',
     'Ouvrir en lecture seule un magasin qui demande une mise à niveau échoue avec `read_only_upgrade_needed`.',

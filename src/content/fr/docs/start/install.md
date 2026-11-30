@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/start/install.md
-source_hash: "4fe0cc402f8186b4"
+source_hash: "3e170910d9286ef6"
 title: Installer
 description: Ajoutez Barrel à un projet Erlang depuis Hex, lancez le serveur depuis son image Docker ou une release, compilez-le depuis l’umbrella, ou compilez barrel-lite pour le navigateur.
 ---
@@ -86,10 +86,10 @@ fichiers et S3 :
 
 ```shell
 docker run -p 8080:8080 -v barrel-data:/data \
-  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.11.14
+  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.11.15
 ```
 
-Fixez un tag de release comme `2026.11.14` en production ; `latest` suit
+Fixez un tag de release comme `2026.11.15` en production ; `latest` suit
 la release la plus récente. [Exécuter barrel dans
 Docker](/fr/docs/guides/docker) liste les réglages et explique comment
 monter votre propre configuration. L’image n’inclut pas
@@ -103,12 +103,12 @@ pour Linux x64, Linux arm64 et macOS arm64. Elle embarque son propre
 runtime Erlang :
 
 ```shell
-mkdir barrel && tar xzf barrel_server-2026.11.14-linux-x64.tar.gz -C barrel
+mkdir barrel && tar xzf barrel_server-2026.11.15-linux-x64.tar.gz -C barrel
 barrel/bin/barrel_server foreground
 ```
 
 Téléchargez-la depuis la page de la release, ou avec
-`gh release download v2026.11.14 --repo barrel-db/barrel`. Voir
+`gh release download v2026.11.15 --repo barrel-db/barrel`. Voir
 [Versions publiées](/fr/docs/guides/releases).
 
 ## Compiler le serveur depuis l’umbrella

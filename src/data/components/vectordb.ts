@@ -16,16 +16,19 @@ barrel_vectordb:add_vector_batch(<<"agent_mem">>, [
 barrel_vectordb:search_vector(<<"agent_mem">>,
     [0.8, 0.2, 0.0, 0.0],
     #{k => 2,
-      filter => fun(M) -> maps:get(kind, M) =:= fact end}).
+      filter => fun(M) -> maps:get(kind, M, undefined) =:= fact end}).
 barrel_vectordb:search_bm25(<<"agent_mem">>, <<"report">>,
                             #{k => 5}).
 barrel_vectordb:search(<<"agent_mem">>, <<"report">>, #{}).`;
 
 const output = `{ok,#{inserted => 2}}
 
-{ok,[#{metadata => #{kind => fact},
-       text => <<"Quarterly report is due on the 15th">>,
-       key => <<"m2">>,score => 0.9788330406946226}]}
+{ok,[#{text => <<"Quarterly report is due on the 15th">>,
+       metadata => #{kind => fact},
+       key => <<"m2">>,score => 0.9788330406946226},
+     #{text => <<"Customer Acme renewed for two years">>,
+       metadata => #{kind => fact},
+       key => <<"m3">>,score => 0.026151667238040632}]}
 
 {ok,[{<<"m2">>,0.9403363021993156}]}
 
@@ -51,7 +54,7 @@ export const vectordb: ComponentContent = {
     { slug: 'rerank', text: 'reranks results' },
   ],
   standalone: { short: 'Yes', text: 'Yes. barrel_embed is always pulled in, even when you supply every vector.' },
-  install: { code: '{barrel_vectordb, "~> 2.6"}', lang: 'erlang', label: 'rebar.config deps' },
+  install: { code: '{barrel_vectordb, "~> 2.7"}', lang: 'erlang', label: 'rebar.config deps' },
   reachedThrough: ['Erlang API', 'barrel facade (`vector_*`, `search*`, BQL table functions)', 'REST `/db/:db/search/*`, MCP `search`'],
   config: [
     { title: 'Store config', rows: [
@@ -67,7 +70,7 @@ export const vectordb: ComponentContent = {
     ] },
     { title: 'Search options', rows: [
       { key: 'k', def: '5 vector, 10 BM25 and hybrid', meaning: 'Number of results' },
-      { key: 'filter', def: 'none', meaning: '`fun(Metadata) -> boolean()`, applied after retrieval' },
+      { key: 'filter', def: 'none', meaning: '`fun(Metadata) -> boolean()`, applied before the result limit; a document without metadata reaches it as `#{}`' },
       { key: 'fusion', def: 'rrf', meaning: '`linear` uses `bm25_weight` and `vector_weight` (0.5 each)' },
       { key: 'ef_search', def: 'max(k, 50)', meaning: 'Search effort' },
     ] },
@@ -93,10 +96,10 @@ export const vectordb: ComponentContent = {
     ] },
   ],
   examples: [
-    { title: 'A small agent memory with your own vectors', intro: 'From a verified run. No embedder is configured, so text search reports it.', label: 'Erlang shell', code, output, outputLabel: 'Output, from a run on barrel_vectordb 2.5.1' },
+    { title: 'A small agent memory with your own vectors', intro: 'From a verified run. No embedder is configured, so text search reports it.', label: 'Erlang shell', code, output, outputLabel: 'Output, from a run on barrel_vectordb 2.7.0' },
   ],
   limits: [
-    'The metadata filter runs after retrieval, so heavy filtering can return fewer than `k` results (a `k => 2` search returned 1).',
+    'When few documents pass a filter, the search scans the stored vectors, in a separate process so the store keeps answering; its time grows with the size of the store.',
     'BM25 is off unless `bm25_backend` is set. A memory BM25 index rebuilds from the stored text at every open.',
     'There is no update with an explicit vector: `update/4` and `upsert/4` re-embed the text. If embedding fails, the old entry stays and the call returns the error (before 2.5.3 the entry was lost).',
     'A read-only open of a store that needs an upgrade fails with `read_only_upgrade_needed`.',

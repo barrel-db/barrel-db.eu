@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/reference/barrel-api.md
-source_hash: "c3b8bea54191c64b"
+source_hash: "bb4aa1a8347d5860"
 title: API Barrel
 description: Le module barrel, point d’entrée de la base intégrée, par domaine, avec les autres modules que vous appelez à côté.
 ---
@@ -76,7 +76,7 @@ Sur une base ouverte avec `vectordb => none`, ces appels renvoient `{error, no_v
 | `search_bm25/3` | Recherche par mots-clés ; renvoie `{ok, [{Id, Score}]}`. Demande un backend BM25. |
 | `search_hybrid/3` | Mots-clés et vecteurs, fusionnés (RRF par défaut). Demande les deux. |
 
-Options : `k` (5 pour `search` et `search_vector`, 10 pour BM25 et hybride), `filter` (une fun sur les métadonnées, appliquée après la récupération), `include_text`, `include_metadata` ; pour l’hybride aussi `bm25_weight`, `vector_weight`, `fusion` (`rrf` ou `linear`) et `rrf_k`.
+Options : `k` (5 pour `search` et `search_vector`, 10 pour BM25 et hybride), `filter` (une fun sur les métadonnées, appliquée avant la limite de résultats, si bien qu’une recherche renvoie jusqu’à `k` documents qui passent ; un document sans métadonnées lui arrive comme `#{}`, et un filtre qui échoue répond `{error, invalid_filter}`), `include_text`, `include_metadata` ; pour l’hybride aussi `bm25_weight`, `vector_weight`, `fusion` (`rrf` ou `linear`) et `rrf_k`.
 
 ## Embedding
 
