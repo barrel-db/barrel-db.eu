@@ -43,7 +43,7 @@ export const ngram: ComponentContent = {
     'Disk is tight: the index is about 34 times the text size.',
   ],
   dependsOn: ['docdb'],
-  external: 'a C NIF (vendored CRoaring) built with CMake on Linux, macOS and Windows',
+  external: 'C NIFs (vendored CRoaring) built with CMake on Linux, macOS, FreeBSD and Windows',
   standalone: { short: 'Yes, with docdb', text: 'Yes, next to a barrel_docdb database. The barrel facade and BQL do not expose it.' },
   install: { code: '{barrel_ngram, "~> 0.11"}', lang: 'erlang', label: 'rebar.config deps' },
   reachedThrough: ['Erlang API', 'MCP tool `ngram_search` (barrel_server)'],
