@@ -1,4 +1,4 @@
-// translation_of: src/data/components/ngram.ts source_hash: 5a84ba918f8ae7e2
+// translation_of: src/data/components/ngram.ts source_hash: 995e591d90e5cb30
 // French text for the barrel_ngram library page. Code, calls and outputs come from the English file.
 import { overlay } from '../../overlay';
 import { ngram as en } from '../../components/ngram';
@@ -14,7 +14,7 @@ export const ngram = overlay(en, {
     'Vous cherchez par le sens : utilisez la recherche vectorielle ou hybride de [barrel_vectordb](/product/vectordb).',
     'L’espace disque est compté : l’index pèse environ 34 fois la taille du texte.',
   ],
-  external: 'un NIF en C (CRoaring embarqué) compilé avec CMake sous Linux, macOS et Windows',
+  external: 'des NIF en C (CRoaring embarqué) compilés avec CMake sous Linux, macOS, FreeBSD et Windows',
   standalone: { short: 'Oui, avec docdb', text: 'Oui, à côté d’une base barrel_docdb. La façade barrel et BQL ne l’exposent pas.' },
   install: { label: 'dépendances rebar.config' },
   reachedThrough: ['API Erlang', 'outil MCP `ngram_search` (barrel_server)'],

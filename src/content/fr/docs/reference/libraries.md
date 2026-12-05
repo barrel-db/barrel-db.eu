@@ -1,6 +1,6 @@
 ---
 translation_of: src/content/docs/reference/libraries.md
-source_hash: "1c7470853016872b"
+source_hash: "e90a8daa12a4db95"
 title: Bibliothèques
 description: Les bibliothèques indépendantes qui composent Barrel, leurs versions et profils de compilation, et où trouver la référence générée de chacune.
 ---
@@ -13,9 +13,9 @@ Barrel est une seule base de données faite de bibliothèques indépendantes sou
 |---|---|---|---|
 | `barrel` | 1.16.0 | La base de données : documents, pièces jointes et vecteurs sous un même id, BQL, mode enregistrement, timeline, contextes | [/docs/lib/barrel/](/docs/lib/barrel/) |
 | `barrel_docdb` | 3.4.0 | Documents, versions, requêtes, pièces jointes, réplication | [/docs/lib/docdb/](/docs/lib/docdb/) |
-| `barrel_vectordb` | 2.7.0 | Index vectoriel (HNSW, DiskANN, FAISS), BM25, recherche hybride | [/docs/lib/vectordb/](/docs/lib/vectordb/) |
+| `barrel_vectordb` | 2.7.1 | Index vectoriel (HNSW, DiskANN, FAISS), BM25, recherche hybride | [/docs/lib/vectordb/](/docs/lib/vectordb/) |
 | `barrel_design` | 0.1.0 | Des vues tenues à jour à chaque écriture, avec des totaux par catégorie ; maps natifs ou Wasm | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_design) |
-| `barrel_ngram` | 0.11.5 | Recherche exacte par sous-chaîne et expression régulière sur une base docdb | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_ngram) |
+| `barrel_ngram` | 0.11.6 | Recherche exacte par sous-chaîne et expression régulière sur une base docdb | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_ngram) |
 | `barrel_embed` | 2.6.1 | Fournisseurs d’embeddings, locaux ou cloud | [/docs/lib/embed/](/docs/lib/embed/) |
 | `barrel_rerank` | 1.0.3 | Reclassement par cross-encoder | [/docs/lib/rerank/](/docs/lib/rerank/) |
 | `barrel_crypto` | 1.0.0 | Primitives de chiffrement au repos et fournisseurs de clés | [/docs/lib/crypto/](/docs/lib/crypto/) |

@@ -73,10 +73,10 @@ attachment backends:
 
 ```shell
 docker run -p 8080:8080 -v barrel-data:/data \
-  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.11.15
+  -e BARREL_AUTH_TOKENS=secret ghcr.io/barrel-db/barrel-server:2026.12.0
 ```
 
-Pin a release tag such as `2026.11.15` in production; `latest` follows the
+Pin a release tag such as `2026.12.0` in production; `latest` follows the
 newest release. [Run barrel in Docker](/docs/guides/docker) lists the
 settings and how to mount your own configuration. The image does not
 include [barrel_design](/product/design): for maintained views, build the
@@ -88,12 +88,12 @@ Each Barrel release also attaches a `barrel_server` tarball for Linux x64,
 Linux arm64 and macOS arm64. It carries its own Erlang runtime:
 
 ```shell
-mkdir barrel && tar xzf barrel_server-2026.11.15-linux-x64.tar.gz -C barrel
+mkdir barrel && tar xzf barrel_server-2026.12.0-linux-x64.tar.gz -C barrel
 barrel/bin/barrel_server foreground
 ```
 
 Download it from the release page, or with
-`gh release download v2026.11.15 --repo barrel-db/barrel`. See
+`gh release download v2026.12.0 --repo barrel-db/barrel`. See
 [Releases](/docs/guides/releases).
 
 ## Build the server from the umbrella
