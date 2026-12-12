@@ -1,11 +1,11 @@
 {
- "barrelServer": "1.17.0",
+ "barrelServer": "1.18.0",
  "serverInfo": {
   "name": "barrel",
-  "version": "4.5.3"
+  "version": "4.9.1"
  },
  "protocolVersion": "2025-06-18",
- "generated": "2026-11-29",
+ "generated": "2026-12-12",
  "tools": [
   {
    "description": "Fork a database into a branch, optionally at a changes cursor.",
