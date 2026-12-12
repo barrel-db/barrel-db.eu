@@ -10,7 +10,7 @@ Barrel is one database made of independent Apache 2.0 libraries in one umbrella 
 | Library | Version | Role | Reference |
 |---|---|---|---|
 | `barrel` | 1.16.0 | The database: documents, attachments and vectors under one id, BQL, record mode, timeline, contexts | [/docs/lib/barrel/](/docs/lib/barrel/) |
-| `barrel_docdb` | 3.4.0 | Documents, versions, queries, attachments, replication | [/docs/lib/docdb/](/docs/lib/docdb/) |
+| `barrel_docdb` | 3.4.1 | Documents, versions, queries, attachments, replication | [/docs/lib/docdb/](/docs/lib/docdb/) |
 | `barrel_vectordb` | 2.7.1 | Vector index (HNSW, DiskANN, FAISS), BM25, hybrid search | [/docs/lib/vectordb/](/docs/lib/vectordb/) |
 | `barrel_design` | 0.1.0 | Views that follow every write, with totals by category; native or Wasm maps | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_design) |
 | `barrel_ngram` | 0.11.6 | Exact substring and regex search over a docdb database | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_ngram) |
@@ -18,8 +18,8 @@ Barrel is one database made of independent Apache 2.0 libraries in one umbrella 
 | `barrel_rerank` | 1.0.3 | Cross-encoder reranking | [/docs/lib/rerank/](/docs/lib/rerank/) |
 | `barrel_crypto` | 1.0.0 | Encryption-at-rest primitives and key providers | [/docs/lib/crypto/](/docs/lib/crypto/) |
 | `barrel_spaces` | 2.0.0 | Spaces, capability tokens, sessions, handoffs | [/docs/lib/spaces/](/docs/lib/spaces/) |
-| `barrel_server` | 1.17.0 | REST and MCP over HTTP | [/docs/lib/server/](/docs/lib/server/) |
-| `barrel_att_s3` | 0.2.2 | Attachments in S3-compatible storage | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_att_s3) |
+| `barrel_server` | 1.18.0 | REST and MCP over HTTP | [/docs/lib/server/](/docs/lib/server/) |
+| `barrel_att_s3` | 0.2.3 | Attachments in S3-compatible storage | [source](https://github.com/barrel-db/barrel/tree/main/apps/barrel_att_s3) |
 | `barrel_faiss` | 1.0.1 | NIF bindings to FAISS | [HexDocs](https://hexdocs.pm/barrel_faiss) |
 | `barrel-lite` | 0.1.0 | TypeScript client with a copy in the browser; not published to npm | [guide](/docs/guides/barrel-lite) |
 

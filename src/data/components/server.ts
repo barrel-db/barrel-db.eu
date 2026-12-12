@@ -43,9 +43,9 @@ export const server: ComponentContent = {
     'Everything runs in one Erlang node: call [barrel](/product/barrel) directly.',
   ],
   dependsOn: ['barrel', 'docdb', 'spaces', 'ngram'],
-  external: 'livery (HTTP/1.1, HTTP/2, HTTP/3) and barrel_mcp 4.5.3',
+  external: 'livery (HTTP/1.1, HTTP/2, HTTP/3) and barrel_mcp 4.9.1',
   standalone: { short: 'Yes, as a service', text: 'Yes, as a service. It brings barrel, barrel_docdb, barrel_spaces and barrel_ngram with it. You can also mount its routes inside your own livery app.' },
-  install: { code: '{barrel_server, "~> 1.17"}', lang: 'erlang', label: 'rebar.config deps', note: 'In the umbrella: `rebar3 as server compile`, or `rebar3 as server,prod release -n barrel_server`. For maintained views, `rebar3 as design_server release -n barrel_server` on OTP 29 adds barrel_design.' },
+  install: { code: '{barrel_server, "~> 1.18"}', lang: 'erlang', label: 'rebar.config deps', note: 'In the umbrella: `rebar3 as server compile`, or `rebar3 as server,prod release -n barrel_server`. For maintained views, `rebar3 as design_server release -n barrel_server` on OTP 29 adds barrel_design.' },
   reachedThrough: ['REST over HTTP/1.1, HTTP/2 or HTTP/3', 'MCP (Streamable HTTP) at `/mcp`', 'the `_sync` wire'],
   config: [
     { title: 'App env (barrel_server)', rows: [
